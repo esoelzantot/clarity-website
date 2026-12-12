@@ -1,26 +1,224 @@
 @import "tailwindcss";
+@import "../styles/tokens.css";
+@import "lenis/dist/lenis.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
+/* Tailwind theme: only brand tokens exist. Default palette, radii and shadows are removed on purpose. */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-canvas: var(--c-canvas);
+  --color-surface: var(--c-surface);
+  --color-band: var(--c-band);
+  --color-field: var(--c-field);
+  --color-brand: var(--c-brand);
+  --color-ink: var(--c-ink);
+  --color-accent: var(--c-accent);
+  --color-accent-hover: var(--c-accent-hover);
+  --color-accent-wash: var(--c-accent-wash);
+  --color-heading: var(--c-heading);
+  --color-nav: var(--c-nav);
+  --color-body: var(--c-body);
+  --color-muted: var(--c-muted);
+  --color-placeholder: var(--c-placeholder);
+  --color-on-accent: var(--c-on-accent);
+  --color-line: var(--c-line);
+  --color-line-frame: var(--c-line-frame);
+  --color-line-accent: var(--c-line-accent);
+  --color-danger: var(--c-danger);
+  --color-success: var(--c-success);
+  --color-scrim: var(--c-scrim);
+
+  --font-*: initial;
+  --font-display: var(--font-space-grotesk), "Helvetica Neue", Arial, sans-serif;
+  --font-body: var(--font-inter), system-ui, sans-serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-serif: Georgia, "Times New Roman", serif;
+
+  --text-hero: var(--fs-hero);
+  --text-hero--line-height: var(--lh-hero);
+  --text-hero--letter-spacing: var(--tracking-display);
+  --text-hero--font-weight: 700;
+  --text-h2: var(--fs-h2);
+  --text-h2--line-height: var(--lh-h2);
+  --text-h2--letter-spacing: var(--tracking-display);
+  --text-h2--font-weight: 700;
+  --text-h3: var(--fs-h3);
+  --text-h3--line-height: var(--lh-h3);
+  --text-h3--letter-spacing: -0.02em;
+  --text-h3--font-weight: 700;
+  --text-h4: var(--fs-h4);
+  --text-h4--line-height: var(--lh-h4);
+  --text-h4--font-weight: 700;
+  --text-lead: var(--fs-lead);
+  --text-lead--line-height: var(--lh-lead);
+  --text-body: var(--fs-body);
+  --text-body--line-height: var(--lh-body);
+  --text-small: var(--fs-small);
+  --text-small--line-height: var(--lh-small);
+  --text-label: var(--fs-label);
+  --text-label--line-height: var(--lh-label);
+  --text-label--letter-spacing: var(--tracking-label);
+  --text-label--font-weight: 600;
+  --text-stat: var(--fs-stat);
+  --text-stat--line-height: var(--lh-stat);
+  --text-stat--letter-spacing: var(--tracking-display);
+  --text-stat--font-weight: 700;
+
+  --radius-*: initial;
+  --radius-none: var(--radius);
+  --radius-card: var(--r-card);
+  --radius-tile: var(--r-tile);
+  --radius-icon: var(--r-icon);
+  --radius-full: var(--radius-full);
+  --shadow-*: initial;
+  --shadow-glow: var(--shadow-glow);
+  --shadow-glow-hover: var(--shadow-glow-hover);
+  --drop-shadow-*: initial;
+
+  --ease-expo: var(--ease-expo);
+  --ease-inout: var(--ease-inout);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+[id] {
+  scroll-margin-top: var(--header-h);
+}
+
+html {
+  background: var(--c-canvas);
+  color-scheme: dark;
+  scroll-padding-top: var(--header-h);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--c-canvas);
+  color: var(--c-body);
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+
+::selection {
+  background: var(--c-accent);
+  color: var(--c-on-accent);
+}
+
+:focus-visible {
+  outline: var(--ring) solid var(--c-accent);
+  outline-offset: 3px;
+}
+
+/* Display type: Space Grotesk 700, tight, sentence case. */
+.font-display {
+  letter-spacing: var(--tracking-display);
+}
+
+/* Outlined second line of every title: transparent fill, 1.5px mint stroke. */
+.outline-text {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--c-accent);
+  paint-order: stroke fill;
+}
+
+/*
+ * Panel: the shared card. Flat gradient surface, 1px border, 16px radius with a larger 40px bottom-right
+ * corner. No inner shadow, no glow. Interactive panels turn the border mint and lift 4px (transform only).
+ */
+.shape-panel {
+  border-radius: var(--r-card) var(--r-card) var(--r-card-br) var(--r-card);
+}
+.panel {
+  position: relative;
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-card) var(--r-card) var(--r-card-br) var(--r-card);
+  background: var(--g-card);
+  transition:
+    transform var(--dur-base) var(--ease-expo),
+    border-color var(--dur-base) var(--ease-expo),
+    background-color var(--dur-base) var(--ease-expo);
+}
+.panel-flat {
+  border-color: transparent;
+}
+.panel-hover:hover,
+.panel-hover:focus-within {
+  transform: translateY(-4px);
+  border-color: var(--c-accent);
+}
+
+/* Dot field on the solid mint card: dark dots that fade in toward the bottom-right. */
+.dot-field {
+  background-image: radial-gradient(color-mix(in oklab, var(--c-ink) 32%, transparent) 1.1px, transparent 1.6px);
+  background-size: 14px 14px;
+  -webkit-mask-image: linear-gradient(to bottom right, transparent 25%, #000 98%);
+  mask-image: linear-gradient(to bottom right, transparent 25%, #000 98%);
+}
+
+/* Hide the scrollbar on swipe rows; scrolling still works. */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Perforation divider: a thin row of dashes, like the edge of a film strip. */
+.perf {
+  height: 6px;
+  background-image: repeating-linear-gradient(90deg, var(--c-line-frame) 0 10px, transparent 10px 22px);
+  opacity: 0.85;
+}
+
+/* Hero load-in: transform and opacity only. Waits for the preloader on a visitor's first view. */
+@media (prefers-reduced-motion: no-preference) {
+  .rise {
+    animation: rise 0.9s var(--ease-expo) both;
+    animation-delay: var(--d, 0s);
+  }
+  @media (scripting: enabled) {
+    html:not([data-seen]) .rise {
+      animation-delay: calc(1.5s + var(--d, 0s));
+    }
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Brands slider: JS drives the motion (see Brands.tsx); this only fades the two edges. */
+.brands {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+
+/* Preloader: shown only on a visitor's first page view of the session, and only when JS and motion are available.
+   The inline script in layout.tsx sets html[data-seen] for returning visitors before first paint. */
+[data-preloader] {
+  display: none;
+}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  html:not([data-seen]) [data-preloader] {
+    display: grid;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

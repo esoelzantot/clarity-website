@@ -1,0 +1,101 @@
+/*
+ * Clarity Media Production — design tokens
+ * Source of truth for this build: the supplied reference design and its written spec.
+ * The accent is defined once (--c-accent) and used everywhere through var(). Nothing outside this file hard-codes a value.
+ */
+:root {
+  /* ── Color: backgrounds ─────────────────────────────── */
+  --c-canvas: #031411;   /* page */
+  --c-band: #0b2d26;     /* card gradient, start */
+  --c-surface: #051a15;  /* card gradient, end */
+  --c-field: #0a2a23;    /* input fill */
+
+  /* ── Color: brand ───────────────────────────────────── */
+  --c-brand: #0f5c5a;    /* brand teal (logo tile, badges) */
+  --c-ink: #03140f;      /* dark text on mint, badge on mint */
+  --c-accent: #7fe8c8;   /* mint: one accent, used with purpose */
+  --c-accent-hover: #a6f2db;
+  --c-accent-wash: rgb(127 232 200 / 0.12); /* [derived] accent @12% */
+
+  /* ── Color: text ────────────────────────────────────── */
+  --c-heading: #eaf7f2;
+  --c-nav: #9cc0b5;      /* muted */
+  --c-body: #9cc0b5;
+  --c-muted: #6f9488;    /* subtle: micro labels, meta (4.6:1 on card and field fills) */
+  --c-placeholder: #6f9488;
+  --c-on-accent: #03140f;
+
+  /* ── Color: lines ───────────────────────────────────── */
+  --c-line: #1e4238;        /* card border, dividers */
+  --c-line-frame: #2a5a4d;  /* work frames, perforation */
+  --c-line-accent: #24493f; /* outline button border */
+
+  /* ── Color: feedback ────────────────────────────────── */
+  /* TODO: VERIFY — the spec defines no error colour. Warm coral, 8.6:1 on the page colour. */
+  --c-danger: #ff9a8a;
+  --c-success: #7fe8c8;
+
+  /* ── Overlays ───────────────────────────────────────── */
+  --c-scrim: rgb(3 20 17 / 0.72);
+
+  /* ── Typography ─────────────────────────────────────── */
+  --fs-hero: clamp(3.5rem, 9.2vw, 8.25rem);   /* 56 → 132 */
+  --lh-hero: 0.98;
+  --fs-h2: clamp(2.375rem, 4.7vw, 4.25rem);   /* 38 → 68 */
+  --lh-h2: 1.04;
+  --fs-h3: 1.5rem;
+  --lh-h3: 1.2;
+  --fs-h4: 1.125rem;
+  --lh-h4: 1.35;
+  --fs-lead: clamp(1.0625rem, 1.3vw, 1.25rem);
+  --lh-lead: 1.6;
+  --fs-body: 1rem;
+  --lh-body: 1.65;
+  --fs-small: 0.875rem;
+  --lh-small: 1.55;
+  --fs-label: 0.75rem;
+  --lh-label: 1.2;
+  --fs-stat: clamp(3.5rem, 6.1vw, 5.5rem);    /* 88 */
+  --lh-stat: 1;
+  --tracking-display: -0.025em;
+  --tracking-label: 0.14em;
+
+  /* ── Layout ─────────────────────────────────────────── */
+  --gutter: clamp(1.25rem, 4vw, 2rem);        /* 32 */
+  --container-max: 77.5rem;                    /* 1240, padding included */
+  --header-h: 5rem;                            /* 80 */
+  --section-y: clamp(5rem, 9.7vw, 8.75rem);    /* 80 → 140 */
+  --grid-gap: 1.5rem;
+
+  /* ── Shape ──────────────────────────────────────────── */
+  --radius: 0;            /* work frames */
+  --r-card: 1rem;         /* cards: 16 … */
+  --r-card-br: 2.5rem;    /* … with a larger bottom-right corner (40) */
+  --r-tile: 0.75rem;      /* inputs (12) */
+  --r-icon: 1.125rem;     /* icon tiles */
+  --radius-full: 9999px;  /* pills, buttons, badges */
+  --ring: 2px;
+
+  /* ── Surfaces and light [derived from the palette] ──── */
+  --g-card: linear-gradient(160deg, var(--c-band) 0%, var(--c-surface) 100%);
+  --g-frame: radial-gradient(70% 90% at 50% 50%, rgb(15 92 90 / 0.32), transparent 70%), linear-gradient(160deg, var(--c-band), var(--c-surface));
+  --g-hero-glow: radial-gradient(55% 60% at 50% 0%, rgb(127 232 200 / 0.12), transparent 70%);
+  --shadow-glow: 0 8px 32px -8px rgb(127 232 200 / 0.5);
+  --shadow-glow-hover: 0 0 0 4px rgb(127 232 200 / 0.18), 0 12px 40px -8px rgb(127 232 200 / 0.6);
+
+  /* ── Motion ─────────────────────────────────────────── */
+  /* JS mirror lives in lib/motion.ts — keep both in sync. */
+  --dur-fast: 200ms;
+  --dur-base: 450ms;
+  --dur-slow: 900ms;
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* ── Z-index scale ──────────────────────────────────── */
+  --z-header: 40;
+  --z-menu: 50;
+  --z-modal: 60;
+  --z-transition: 70;
+  --z-preloader: 80;
+
+}
