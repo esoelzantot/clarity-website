@@ -1,52 +1,61 @@
+import Link from "next/link";
 import { Container } from "@/components/ui/Container";
 import { Icon } from "@/components/ui/Icon";
 import { LogoMark } from "@/components/ui/Logo";
+import { LogoButton } from "@/components/ui/LogoButton";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 import { services } from "@/content/home";
-import { TransitionLink } from "@/components/motion/TransitionLink";
 
-/** Three service cards and a mint "See all services" card. Cards are centred and 400px tall. */
-export function Services() {
+/** Three service cards and a full-width mint "not sure" card. Each one leads to the brief form. */
+export function Services({ index, total }: { index: number; total: number }) {
   return (
-    <section id="services" aria-labelledby="services-title" className="pb-(--section-y)">
+    <section id="services" aria-labelledby="services-title" className="pt-(--section-y)">
       <Container>
         <SectionTitle
           id="services-title"
-          index="02 / 05"
-          label="Services"
-          lines={services.title}
-          aside={<p>{services.sub}</p>}
+          index={index}
+          total={total}
+          label="What we make"
+          lines={["Everything you need", "to tell the story."]}
+          aside={services.sub}
         />
-
-        <ul className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="mt-14 grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-5">
           {services.items.map((item, i) => (
-            <li key={item.title} className="panel panel-hover flex min-h-[400px] flex-col items-center p-8 text-center">
-              <span className="self-start text-label text-accent tabular-nums">{String(i + 1).padStart(2, "0")} —</span>
-              <div className="grid flex-1 place-items-center py-6">
-                {/* 68px icon tile on a faint circular ring */}
-                <span className="relative grid size-[148px] place-items-center rounded-full border border-line">
-                  <span className="grid size-[68px] place-items-center rounded-icon border border-line-accent bg-field text-accent">
-                    <Icon name={item.icon} className="size-7" />
+            <li key={item.title} className="flex">
+              <Link href="/#contact" className="group card surface-dots flex min-h-[400px] w-full flex-col px-[30px] pb-7 pt-[30px]">
+                <LogoMark className="!absolute -bottom-[30px] -right-6 !z-0 w-[170px] opacity-[0.05]" sizes="170px" />
+                <div className="mb-12 flex items-start justify-between">
+                  <span className="icon-box grid size-14 place-items-center border border-line-icon bg-field text-accent">
+                    <Icon name={item.icon} className="size-[26px]" />
                   </span>
-                </span>
-              </div>
-              <h3 className="font-display text-h3 text-heading">{item.title}</h3>
-              <p className="mt-3 min-h-[4.65em] max-w-[26ch] text-small">{item.text}</p>
+                  <span className="font-display text-[15px] font-bold tracking-[0.1em] text-accent">
+                    {String(i + 1).padStart(2, "0")}
+                    <span className="text-faded"> / {String(services.items.length).padStart(2, "0")}</span>
+                  </span>
+                </div>
+                <h3 className="font-display text-[30px] font-bold leading-[1.1]">{item.title}</h3>
+                <p className="mb-7 mt-3.5 text-[15px] leading-[1.6] text-body">{item.text}</p>
+                <div className="mt-auto flex items-center justify-between text-small font-medium text-accent">
+                  <span>Ask about this</span>
+                  <span aria-hidden="true" className="grid size-10 place-items-center rounded-full bg-brand transition-transform duration-(--dur-base) group-hover:translate-x-1 group-hover:-rotate-10">
+                    <LogoMark className="w-[18px]" sizes="18px" />
+                  </span>
+                </div>
+              </Link>
             </li>
           ))}
-
-          <li className="flex">
-            <TransitionLink
-              href="/services"
-              className="shape-panel panel-hover relative flex min-h-[400px] w-full flex-col items-center justify-end overflow-hidden border border-accent bg-accent p-8 text-center text-on-accent transition-[transform,background-color] duration-(--dur-base) ease-expo hover:bg-accent-hover"
-            >
-              <span aria-hidden="true" className="dot-field absolute inset-0" />
-              <span className="relative grid size-[84px] place-items-center rounded-full bg-ink">
-                <LogoMark className="w-9" sizes="36px" />
-              </span>
-              <span className="relative mt-8 font-display text-h3">{services.all.title}</span>
-              <span className="relative mt-2 text-small font-medium">{services.all.text}</span>
-            </TransitionLink>
+          <li className="col-span-full">
+            <Link href="/#contact" className="group card block !border-accent bg-accent text-ink [--tick:rgb(3_20_17/0.55)]">
+              <div className="flex flex-wrap items-center justify-between gap-5 px-11 py-9 max-md:px-8">
+                <div>
+                  <h3 className="font-display text-[clamp(28px,3.4vw,40px)] font-bold leading-[1.05] tracking-[-0.02em]">{services.cta.title}</h3>
+                  <p className="mt-1.5">{services.cta.text}</p>
+                </div>
+                <LogoButton as="span" variant="dark">
+                  {services.cta.button}
+                </LogoButton>
+              </div>
+            </Link>
           </li>
         </ul>
       </Container>

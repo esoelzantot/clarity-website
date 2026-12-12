@@ -33,8 +33,8 @@ export default async function OpenGraphImage() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={src} width={288} height={82} alt="" />
         <div style={{ display: "flex", flexDirection: "column" }}>
-          <div style={{ display: "flex", fontSize: 100, fontWeight: 700, color: HEADING, letterSpacing: -2, lineHeight: 1.05 }}>We create</div>
-          <div style={{ display: "flex", fontSize: 100, fontWeight: 700, color: ACCENT, letterSpacing: -2, lineHeight: 1.05 }}>visual stories.</div>
+          <div style={{ display: "flex", fontSize: 76, fontWeight: 700, color: HEADING, letterSpacing: -2, lineHeight: 1.05 }}>Films and photos that</div>
+          <div style={{ display: "flex", fontSize: 76, fontWeight: 700, color: ACCENT, letterSpacing: -2, lineHeight: 1.05 }}>make your brand clear.</div>
           <div style={{ display: "flex", marginTop: 28, fontSize: 30, color: BODY }}>Photography &amp; video production</div>
         </div>
       </div>

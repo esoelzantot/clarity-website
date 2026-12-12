@@ -20,12 +20,12 @@ export const site = {
   social,
 } as const;
 
-/** Work, Services and Contact are sections of "/". About is its own page (not built yet). */
+/** Sections of the home page. "About" points at the how-we-work section until an /about page exists. */
 export const nav = [
   { label: "Home", href: "/" },
   { label: "Work", href: "/#work" },
   { label: "Services", href: "/#services" },
-  { label: "About", href: "/about" },
+  { label: "About", href: "/#process" },
   { label: "Contact", href: "/#contact" },
 ] as const;
 

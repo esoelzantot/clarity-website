@@ -2,6 +2,7 @@
 
 import { headers } from "next/headers";
 import { site } from "@/content/site";
+import { briefEmail } from "@/lib/brief-email";
 import { inquirySchema, type InquiryField, type InquiryState, type InquiryValues } from "@/lib/inquiry";
 
 // Per-instance, in-memory throttle: 5 submissions per IP per 10 minutes.
@@ -24,13 +25,17 @@ export async function sendInquiry(_prev: InquiryState, formData: FormData): Prom
   const values: InquiryValues = {
     name: text(formData, "name"),
     email: text(formData, "email"),
+    phone: text(formData, "phone"),
+    company: text(formData, "company"),
+    services: formData.getAll("service").map(String),
     message: text(formData, "message"),
+    budget: text(formData, "budget"),
   };
 
   // Honeypot filled: report success so bots learn nothing.
   if (text(formData, "website")) return { status: "success" };
 
-  const parsed = inquirySchema.safeParse({ ...values, website: "" });
+  const parsed = inquirySchema.safeParse(values);
   if (!parsed.success) {
     const errors: Partial<Record<InquiryField, string>> = {};
     for (const issue of parsed.error.issues) {
@@ -45,31 +50,27 @@ export async function sendInquiry(_prev: InquiryState, formData: FormData): Prom
     return { status: "error", message: "Too many messages from this connection. Try again in a few minutes.", values };
   }
 
-  const { name, email, message } = parsed.data;
+  const email = briefEmail(parsed.data);
   const key = process.env.RESEND_API_KEY;
+  // Without a mail service nothing can be sent from here, so never pretend it was.
+  if (!key) return { status: "manual", brief: email.text, values };
 
-  if (!key) {
-    if (process.env.NODE_ENV !== "production") {
-      console.info("[inquiry] RESEND_API_KEY is not set, so nothing was emailed. Received from:", name);
-      return { status: "success" };
-    }
-    return { status: "error", message: `The form isn't connected yet. Email us at ${site.email}.`, values };
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        from: process.env.INQUIRY_FROM_EMAIL ?? "Clarity website <onboarding@resend.dev>",
+        to: [process.env.INQUIRY_TO_EMAIL ?? site.email],
+        reply_to: parsed.data.email,
+        ...email,
+      }),
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (res.ok) return { status: "success" };
+    console.error("[inquiry] Resend rejected the message:", res.status);
+  } catch (error) {
+    console.error("[inquiry] Resend could not be reached:", error);
   }
-
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      from: process.env.INQUIRY_FROM_EMAIL ?? "Clarity website <onboarding@resend.dev>",
-      to: [process.env.INQUIRY_TO_EMAIL ?? site.email],
-      reply_to: email,
-      subject: `New inquiry from ${name}`,
-      text: `Name: ${name}\nEmail: ${email}\n\n${message}`,
-    }),
-  });
-
-  if (!res.ok) {
-    return { status: "error", message: `We couldn't send that. Try again, or email us at ${site.email}.`, values };
-  }
-  return { status: "success" };
+  return { status: "manual", brief: email.text, values };
 }
