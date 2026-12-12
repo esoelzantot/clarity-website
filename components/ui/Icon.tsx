@@ -7,16 +7,19 @@ const icons = {
   check: <path d="m5 12.5 4.5 4.5L19 7.5" />,
   camera: (
     <>
-      <path d="M4 8h3l1.5-2h7L17 8h3v11H4z" />
+      <rect x="3" y="6" width="18" height="14" rx="2" />
       <circle cx="12" cy="13" r="3.5" />
+      <path d="M8 6l1.5-2h5L16 6" />
     </>
   ),
   video: (
     <>
-      <rect x="3" y="6" width="13" height="12" rx="2" />
-      <path d="m16 10.5 5-3v9l-5-3" />
+      <rect x="2" y="6" width="14" height="12" rx="2" />
+      <path d="M16 10l6-3v10l-6-3" />
     </>
   ),
+  phone: <path d="M5 3h4l2 5-3 2c1 3 3 5 6 6l2-3 5 2v4c0 1-1 2-2 2C10 21 3 14 3 5c0-1 1-2 2-2z" />,
+  building: <path d="M4 21V4h10v17M14 9h6v12M2 21h20M8 8h2M8 12h2M8 16h2" />,
   sliders: (
     <>
       <path d="M4 7h10M18 7h2M4 17h2M10 17h10" />

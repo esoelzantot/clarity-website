@@ -1,32 +1,30 @@
 import { ContactForm } from "@/components/forms/ContactForm";
-import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { LogoMark } from "@/components/ui/Logo";
-import { SectionTitle } from "@/components/ui/SectionTitle";
-import { contact } from "@/content/home";
+import { LogoButton } from "@/components/ui/LogoButton";
+import { SectionHeading, SectionTop } from "@/components/ui/SectionTitle";
 import { site } from "@/content/site";
 
-/** One borderless card, two columns: the pitch and email on the left, the form on the right. */
-export function Contact() {
+/** One card, two columns: the pitch and email on the left, the project brief on the right. */
+export function Contact({ index, total }: { index: number; total: number }) {
   return (
-    <section id="contact" aria-labelledby="contact-title" className="pb-(--section-y)">
-      <div aria-hidden="true" className="perf mb-(--section-y)" />
+    <section id="contact" aria-labelledby="contact-title" className="pt-(--section-y)">
       <Container>
-        <div className="panel panel-flat relative overflow-hidden p-8 md:p-14">
-          <LogoMark className="pointer-events-none absolute -bottom-20 -end-16 w-[26rem] opacity-[0.05]" sizes="416px" />
-          <div className="relative grid grid-cols-[minmax(0,1fr)] gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-20">
-            <div className="flex flex-col justify-between gap-10">
-              <SectionTitle id="contact-title" index="05 / 05" label="Contact" lines={contact.title} />
-              <div>
-                <p className="max-w-[34ch] text-lead">{contact.sub}</p>
-                <Button href={`mailto:${site.email}`} aria-label={`Email us at ${site.email}`} className="mt-8 max-w-full">
-                  {/* The full address does not fit a 360px card; the footer carries it in full. */}
-                  <span className="sm:hidden">Email us</span>
-                  <span className="hidden sm:inline">{site.email}</span>
-                </Button>
-              </div>
+        <div className="card surface-dots !border-0 grid grid-cols-[minmax(0,1fr)] gap-14 p-14 max-md:gap-8 max-md:p-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+          <LogoMark className="pointer-events-none !absolute -bottom-[90px] -left-[70px] !z-0 w-[300px] opacity-[0.05]" sizes="300px" />
+          <div>
+            <SectionTop index={index} total={total} label="Contact" />
+            <SectionHeading id="contact-title" lines={["Have a story", "to tell?"]} className="mt-9" />
+            <p className="mb-8 mt-5 max-w-[400px] leading-[1.6] text-body">Tell us what you&apos;re making and we&apos;ll tell you how we&apos;d shoot it.</p>
+            <LogoButton href={`mailto:${site.email}`} className="w-fit max-md:w-full max-md:text-[13px]">
+              {site.email}
+            </LogoButton>
+          </div>
+          <div className="border border-line-brief bg-brief">
+            <div aria-hidden="true" className="clap" />
+            <div className="px-8 pb-8 pt-7 max-md:p-[18px]">
+              <ContactForm />
             </div>
-            <ContactForm />
           </div>
         </div>
       </Container>

@@ -1,99 +1,71 @@
+import Image from "next/image";
 import Link from "next/link";
 import { LogoMark } from "@/components/ui/Logo";
 import { PlayMark } from "@/components/ui/PlayMark";
 import type { Project } from "@/content/projects";
 import { cn } from "@/lib/cn";
 
-const bracket = [
-  "start-3 top-3 origin-top-left border-s-2 border-t-2",
-  "end-3 top-3 origin-top-right border-e-2 border-t-2",
-  "start-3 bottom-3 origin-bottom-left border-s-2 border-b-2",
-  "end-3 bottom-3 origin-bottom-right border-e-2 border-b-2",
+const corners = [
+  "left-3 top-3 border-l-2 border-t-2",
+  "right-3 top-3 border-r-2 border-t-2",
+  "left-3 bottom-3 border-l-2 border-b-2",
+  "right-3 bottom-3 border-r-2 border-b-2",
 ] as const;
 
-const tick = [
-  "start-1/2 top-0 h-2 w-px -translate-x-1/2",
-  "start-1/2 bottom-0 h-2 w-px -translate-x-1/2",
-  "start-0 top-1/2 h-px w-2 -translate-y-1/2",
-  "end-0 top-1/2 h-px w-2 -translate-y-1/2",
-] as const;
+const ticks = ["left-1/2 top-3 h-2.5 w-px", "left-1/2 bottom-3 h-2.5 w-px", "left-3 top-1/2 h-px w-2.5", "right-3 top-1/2 h-px w-2.5"] as const;
+
+const label = "absolute z-[2] text-[11px] font-medium leading-none tracking-[0.16em] text-soft";
 
 type Props = { project: Project; index: number; total: number; large?: boolean; className?: string };
 
-/**
- * A work "frame": sharp rectangle, outer border, inset matte line, corner brackets, edge ticks, four
- * corner labels and a centred mark. Hover turns the border and brackets mint and grows the brackets
- * (scale, so only transform animates). Details sit below the frame, not inside a box.
- */
+/** A work tile: the "viewfinder" frame with its details underneath. The whole tile asks about a similar job. */
 export function WorkFrame({ project, index, total, large = false, className }: Props) {
-  const n = String(index).padStart(2, "0");
-  const t = String(total).padStart(2, "0");
+  const pad = (n: number) => String(n).padStart(2, "0");
   return (
-    <article className={cn("group flex flex-col", className)}>
-      <Link
-        href={`/work/${project.slug}`}
-        aria-label={`${project.title}, ${project.client}`}
-        className={cn(
-          "relative block overflow-hidden border border-line-frame transition-colors duration-(--dur-base) group-hover:border-accent",
-          large ? "min-h-[480px] flex-1" : "h-[210px]",
+    <Link href="/#contact" className={cn("group block", className)}>
+      <div className={cn("frame max-md:h-[242px]", large ? "h-[482px]" : "h-[212px]")}>
+        {project.image && (
+          <Image src={project.image} alt={`${project.title} for ${project.client}`} fill sizes={large ? "(min-width: 960px) 776px, 100vw" : "(min-width: 960px) 376px, 100vw"} className="object-cover" />
         )}
-        style={{ background: "var(--g-frame)" }}
-      >
-        {/* Matte line, inset 12px */}
-        <span aria-hidden="true" className="absolute inset-3 border border-line-frame/60" />
-        {bracket.map((c, i) => (
-          <span
-            key={i}
-            aria-hidden="true"
-            className={cn(
-              "absolute size-[22px] border-white/85 transition-[transform,border-color] duration-(--dur-base) ease-expo group-hover:scale-[1.4545] group-hover:border-accent",
-              c,
-            )}
-          />
+        {corners.map((c) => (
+          <span key={c} aria-hidden="true" className={cn("corner", c)} />
         ))}
-        {tick.map((c, i) => (
-          <span key={i} aria-hidden="true" className={cn("absolute bg-white/50", c)} />
+        {ticks.map((c) => (
+          <span key={c} aria-hidden="true" className={cn("absolute bg-heading/50", c)} />
         ))}
-
-        <span className="absolute start-6 top-6 border border-line-frame bg-canvas/60 px-2.5 py-1 text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-heading">
-          {project.category}
+        <span className="tag tag-square absolute left-[34px] top-8 z-[2]">{project.category}</span>
+        <span className={cn(label, "right-[34px] top-[38px]")}>
+          {pad(index)} / {pad(total)}
         </span>
-        <span className="absolute end-6 top-6 text-[0.6875rem] font-medium tracking-[0.14em] text-nav tabular-nums">
-          {n} / {t}
+        <span className={cn(label, "bottom-9 left-[34px]")}>{project.format}</span>
+        <span className={cn(label, "bottom-9 right-[34px]")}>{project.year}</span>
+        <span aria-hidden="true" className="absolute inset-0 z-[2] grid place-items-center">
+          {large ? <PlayMark className="size-[120px]" /> : <LogoMark className="w-[50px]" sizes="50px" />}
         </span>
-        <span className="absolute bottom-6 start-6 text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-nav">{project.format}</span>
-        <span className="absolute bottom-6 end-6 text-[0.6875rem] font-medium tracking-[0.14em] text-nav tabular-nums">{project.year}</span>
-
-        <span className="absolute inset-0 grid place-items-center">
-          {large ? <PlayMark className="size-[120px]" /> : <LogoMark className="w-12 opacity-90" sizes="48px" />}
-        </span>
-      </Link>
-
-      <div className="mt-5">
-        <div className="flex items-baseline justify-between gap-4">
-          <h3 className="font-display text-h3 text-heading">{project.title}</h3>
-          <span className="text-small text-muted tabular-nums">{project.year}</span>
-        </div>
-        <dl className="mt-4 grid grid-cols-2 gap-4 border-t border-line pt-4">
-          <div>
-            <dt className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-muted">Client</dt>
-            <dd className="mt-1 text-small text-heading">{project.client}</dd>
-          </div>
-          <div>
-            <dt className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-muted">Delivered</dt>
-            <dd className="mt-1 text-small text-heading">{project.delivered}</dd>
-          </div>
-        </dl>
-        <Link
-          href={`/work/${project.slug}`}
-          tabIndex={-1}
-          aria-hidden="true"
-          className="mt-5 inline-flex items-center gap-3 text-small font-medium text-accent"
-        >
-          View project
-          <span className="h-px w-6 bg-current transition-transform duration-(--dur-base) ease-expo origin-left group-hover:scale-x-[2.2]" />
-        </Link>
       </div>
-    </article>
+
+      <div className={cn("flex items-baseline justify-between gap-4", large ? "mt-[22px]" : "mt-[18px]")}>
+        <h3 className={cn("font-display font-bold", large ? "text-[30px]" : "text-[22px]")}>{project.title}</h3>
+        <span className="text-small text-body">{project.year}</span>
+      </div>
+      {large && project.summary && <p className="mt-2 leading-[1.6] text-body">{project.summary}</p>}
+      <dl className="mt-4 grid grid-cols-[1fr_1.5fr] gap-4 border-t border-line pt-3 text-small leading-normal">
+        {[
+          ["Client", project.client],
+          ["Delivered", project.delivered],
+        ].map(([term, value]) => (
+          <div key={term}>
+            <dt className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted">{term}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+      {large && (
+        <span className="mt-[18px] inline-flex items-center gap-3 text-small font-medium text-accent">
+          Ask about a film like this
+          <span aria-hidden="true" className="h-px w-10 origin-left bg-current transition-transform duration-(--dur-fast) group-hover:scale-x-[1.8]" />
+        </span>
+      )}
+    </Link>
   );
 }

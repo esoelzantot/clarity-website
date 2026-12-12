@@ -1,67 +1,55 @@
-import type { IconName } from "@/components/ui/Icon";
-
-// TODO: REPLACE — every placeholder below. Copy comes from the design brief; nothing here is invented client data.
+/** Home page copy, taken from clarity-design/design.html. TODO: REPLACE the stats with real figures. */
 
 export const hero = {
   tag: "Photography & video production",
-  lines: ["We create", "visual stories."],
+  lines: ["Films and photos", "that make your brand clear."],
   sub: "A production studio built on clarity: images and films made with intention, craft and a cinematic eye.",
-  /** TODO: REPLACE — path to the showreel file in /public, e.g. "/media/reel.mp4". */
-  reel: undefined as string | undefined,
-} as const;
+  /** Showreel sources. Set `video` (e.g. "/media/reel.mp4") to replace the cover and the "coming soon" note. */
+  reel: {
+    video: undefined as string | undefined,
+    poster: "/brand/cover.webp",
+    alt: "Clarity Media Production showreel cover",
+    note: "Showreel coming soon",
+  },
+};
 
-/** Brand wordmarks, grouped into the three slides of the slider. TODO: REPLACE with real logo files. */
-export const brandSlides = [
-  ["Oriflame", "MAMIBA", "My Way", "Farida Osman"],
-  ["CIPE", "Essence Naturals", "BYD"],
-  ["ANA", "Kia", "LA7"],
+export const clients = [
+  { name: "Oriflame", logo: "/brand/clients/oriflame.png", width: 216, height: 44 },
+  { name: "Mamiba", logo: "/brand/clients/mamiba.png", width: 141, height: 36 },
+  { name: "My Way", logo: "/brand/clients/my-way.png", width: 144, height: 48 },
+  { name: "Farida Osman", logo: "/brand/clients/farida-osman.png", width: 81, height: 54 },
+  { name: "CIPE", logo: "/brand/clients/cipe.png", width: 261, height: 32, alt: "CIPE, Center for International Private Enterprise" },
+  { name: "Essence Naturals", logo: "/brand/clients/essence-naturals.png", width: 162, height: 64 },
+  { name: "BYD", logo: "/brand/clients/byd.png", width: 78, height: 19 },
+  { name: "ANA", logo: "/brand/clients/ana.png", width: 156, height: 56, alt: "ANA, Alexandria National Automotive" },
+  { name: "Kia", logo: "/brand/clients/kia.png", width: 69, height: 18 },
+  { name: "LA7", logo: "/brand/clients/la7.png", width: 100, height: 46 },
 ] as const;
 
-export const work = {
-  title: ["A showcase of", "our recent work."],
-} as const;
-
-type Service = { title: string; text: string; icon: IconName };
+export type Client = (typeof clients)[number];
 
 export const services = {
-  title: ["Everything you need", "to tell the story."],
   sub: "From the first idea to the final delivery, planned, shot and finished under one roof.",
   items: [
-    { title: "Photography", text: "Brand, product and portrait stills, lit and finished with a consistent eye.", icon: "camera" },
-    { title: "Videography", text: "Films from brief to delivery: concept, shoot and cut for every screen.", icon: "video" },
-    { title: "Editing & post", text: "Edit, colour and sound, finished so the story reads clearly.", icon: "sliders" },
-  ] satisfies Service[],
-  all: { title: "See all services", text: "Explore our full catalog" },
+    { title: "Photography", icon: "camera", text: "Stills for brands, products, spaces and events, shot and retouched with one consistent visual language." },
+    { title: "Videography", icon: "video", text: "Cinematic capture from concept and direction through the shoot day, with a crew scaled to the project." },
+    { title: "Editing & post", icon: "sliders", text: "Edit, colour, sound and delivery, including every platform version, until each frame answers the brief." },
+  ],
+  cta: { title: "Not sure what you need?", text: "Tell us the goal and we’ll suggest the format", button: "Talk to us" },
 } as const;
 
 export const process = {
-  title: ["Plan it. Shoot it.", "Finish it."],
   sub: "Three stages, one team, and the same people from the first call to the final delivery.",
   steps: [
-    { title: "Plan", text: "We agree the story, the look and the schedule before a camera comes out." },
-    { title: "Shoot", text: "A small, focused crew captures it on location or in studio." },
-    { title: "Finish", text: "Edit, grade and deliver in every format you need." },
+    { title: "Plan", text: "We start with your brief and one question: what should the viewer feel? Shots, crew and schedule follow." },
+    { title: "Shoot", text: "Calm sets and clear direction. Light, composition and movement are decided before the day starts." },
+    { title: "Finish", text: "Edit, colour, sound and delivery, with every platform version ready when the brief says." },
   ],
 } as const;
 
 export const stats = [
-  { value: 120, suffix: "+", label: "Projects delivered" },
-  { value: 10, suffix: "+", label: "Brands we've worked with" },
-  { value: 5, suffix: "+", label: "Years behind the camera" },
-  { value: 40, suffix: "+", label: "Campaigns finished" },
+  { value: "120", label: "Projects delivered" },
+  { value: "10", label: "Brands we’ve worked with" },
+  { value: "5", label: "Years behind the camera" },
+  { value: "40", label: "Campaigns finished" },
 ] as const;
-
-export const testimonials = {
-  title: ["What our clients", "say about us."],
-  /** TODO: REPLACE — placeholder quotes and attributions. Do not publish. */
-  items: [
-    { quote: "[Client quote about the planning and the first call.]", name: "[CLIENT NAME]", role: "[Role, company]" },
-    { quote: "[Client quote about the shoot day and the crew.]", name: "[CLIENT NAME]", role: "[Role, company]" },
-    { quote: "[Client quote about the final delivery.]", name: "[CLIENT NAME]", role: "[Role, company]" },
-  ],
-} as const;
-
-export const contact = {
-  title: ["Have a story", "to tell?"],
-  sub: "Tell us what you're making and we'll tell you how we'd shoot it.",
-} as const;

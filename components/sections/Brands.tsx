@@ -1,176 +1,173 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { BrandCard } from "@/components/brands/BrandCard";
 import { Container } from "@/components/ui/Container";
 import { SectionTitle } from "@/components/ui/SectionTitle";
-import { brandSlides } from "@/content/home";
+import { clients } from "@/content/home";
 import { gsap } from "@/lib/gsap";
 import { cn } from "@/lib/cn";
 
-/*
- * TODO: REPLACE — typographic stand-ins for the real client logos. Each brand gets its own treatment
- * so the tiles read as different marks. Swap for monochrome SVGs when they arrive.
- */
-const wordmark: Record<string, string> = {
-  Oriflame: "font-serif text-xl italic tracking-wide",
-  MAMIBA: "font-display text-xl tracking-[0.18em]",
-  "My Way": "font-serif text-2xl italic",
-  "Farida Osman": "font-body text-sm font-medium uppercase tracking-[0.22em]",
-  CIPE: "font-display text-3xl tracking-tight",
-  "Essence Naturals": "font-serif text-lg leading-tight",
-  BYD: "font-display text-3xl tracking-[0.08em]",
-  ANA: "font-body text-2xl font-normal tracking-[0.4em]",
-  Kia: "font-display text-3xl lowercase",
-  LA7: "font-display text-3xl tracking-tighter",
-};
-
-const brands = brandSlides.flat();
-/** Index of the first tile of each dot's segment: [0, 4, 7]. */
-const starts = brandSlides.map((_, i) => brandSlides.slice(0, i).reduce((n, s) => n + s.length, 0));
 const SPEED = 36; // px per second
-// Three copies: the viewport (up to 2560px) plus one full group must always be covered while the track wraps.
-const COPIES = 3;
+/** First card of each dot's segment. */
+const STARTS = [0, 4, 7] as const;
+const COPIES = 3; // the middle copy is "home", so there is always a set to swipe into on both sides
 
-function Group({ hidden }: { hidden: boolean }) {
-  return (
-    <ul aria-hidden={hidden || undefined} className="flex shrink-0 gap-4 pe-4 sm:gap-5 sm:pe-5" data-group>
-      {brands.map((name) => (
-        <li key={name} className="panel grid size-28 shrink-0 place-items-center px-3 text-center text-heading sm:size-32">
-          <span className={cn("text-balance", wordmark[name])}>{name}</span>
-        </li>
-      ))}
-    </ul>
-  );
-}
+const arrow =
+  "grid size-[52px] place-items-center rounded-full border border-line-frame bg-brand pb-1 text-[30px] leading-none text-white hover:border-accent";
 
 /**
- * Brand slider: the tiles drift left all the time, wrapping without a seam. The dots show which third
- * of the set is in front; pressing one glides the track to that segment and the drift carries on.
- * Hover and keyboard focus pause it.
+ * Brand marquee on a native scroll container: it drifts by itself (by request, also under reduced motion),
+ * swipes on touch, and has prev/next arrows and dots. Hover, keyboard focus and touch pause it.
  */
-export function Brands() {
-  const track = useRef<HTMLDivElement>(null);
-  const pos = useRef(0); // px travelled, kept inside one group width
-  const dims = useRef({ group: 1, pitch: 1 });
-  const held = useRef(false);
-  const gliding = useRef(false);
+export function Brands({ index, total }: { index: number; total: number }) {
+  const view = useRef<HTMLDivElement>(null);
+  const pos = useRef(0); // exact position; scrollLeft may be rounded by the browser
+  const dims = useRef({ group: 0, pitch: 1 });
+  const hold = useRef({ hover: false, focus: false, touch: false });
+  const gliding = useRef<gsap.core.Tween | null>(null);
+  const resume = useRef<number | undefined>(undefined);
   const [active, setActive] = useState(0);
-  const activeRef = useRef(0);
 
-  const render = useCallback(() => {
-    const el = track.current;
-    if (!el) return;
-    el.style.transform = `translate3d(${-pos.current}px,0,0)`;
-    const tile = pos.current / dims.current.pitch;
-    let next = 0;
-    starts.forEach((s, i) => {
-      if (tile >= s - 0.5) next = i;
+  const held = () => hold.current.hover || hold.current.focus || hold.current.touch;
+
+  /** Keep the position inside the middle copy and write it out. */
+  const place = useCallback((next: number) => {
+    const el = view.current;
+    const { group, pitch } = dims.current;
+    if (!el || !group) return;
+    pos.current = group + ((((next - group) % group) + group) % group);
+    el.scrollLeft = pos.current;
+    const card = (pos.current - group) / pitch;
+    let segment = 0;
+    STARTS.forEach((s, i) => {
+      if (card >= s - 0.5) segment = i;
     });
-    if (next !== activeRef.current) {
-      activeRef.current = next;
-      setActive(next);
-    }
+    setActive(segment);
   }, []);
 
   useEffect(() => {
-    const el = track.current;
+    const el = view.current;
     if (!el) return;
     const measure = () => {
-      const g = el.querySelector<HTMLElement>("[data-group]");
-      const tiles = g?.querySelectorAll("li");
-      if (!g || !tiles || tiles.length < 2) return;
-      dims.current = { group: g.offsetWidth, pitch: tiles[1].offsetLeft - tiles[0].offsetLeft };
-      pos.current %= dims.current.group;
-      render();
+      const cards = el.querySelectorAll("li");
+      if (cards.length <= clients.length) return;
+      const group = cards[clients.length].offsetLeft - cards[0].offsetLeft;
+      const travelled = dims.current.group ? (pos.current - dims.current.group) / dims.current.group : 0;
+      dims.current = { group, pitch: cards[1].offsetLeft - cards[0].offsetLeft };
+      place(group * (1 + travelled));
     };
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
 
-    // Runs on the shared GSAP ticker, so it stays in step with Lenis. Only transform changes.
-    const tick = (_t: number, deltaMs: number) => {
-      if (held.current || gliding.current) return;
-      pos.current = (pos.current + (SPEED * deltaMs) / 1000) % dims.current.group;
-      render();
+    const tick = (_t: number, delta: number) => {
+      const h = hold.current;
+      if (h.hover || h.focus || h.touch || gliding.current) return;
+      place(pos.current + (SPEED * delta) / 1000);
     };
     gsap.ticker.add(tick);
     return () => {
       gsap.ticker.remove(tick);
+      gliding.current?.kill();
+      window.clearTimeout(resume.current);
       ro.disconnect();
     };
-  }, [render]);
+  }, [place]);
 
-  const goTo = (segment: number) => {
-    const { group, pitch } = dims.current;
-    let target = starts[segment] * pitch;
-    if (target <= pos.current + 1) target += group; // always glide forward
-    gliding.current = true;
+  const glide = (target: number) => {
+    gliding.current?.kill();
     const state = { v: pos.current };
-    gsap.to(state, {
+    gliding.current = gsap.to(state, {
       v: target,
-      duration: 1,
+      duration: 0.8,
       ease: "power3.inOut",
-      onUpdate: () => {
-        pos.current = state.v % group;
-        render();
-      },
+      onUpdate: () => place(state.v),
       onComplete: () => {
-        pos.current = target % group;
-        gliding.current = false;
-        render();
+        gliding.current = null;
       },
     });
   };
 
+  const step = (direction: 1 | -1) => glide(pos.current + direction * dims.current.pitch);
+
+  const goTo = (segment: number) => {
+    const { group, pitch } = dims.current;
+    let target = group + STARTS[segment] * pitch;
+    if (target <= pos.current + 1) target += group; // always glide forward
+    glide(target);
+  };
+
   return (
-    <section aria-labelledby="brands-title" className="pb-(--section-y)">
+    <section
+      id="brands"
+      aria-labelledby="brands-title"
+      className="pt-[110px] max-md:pt-20"
+      onPointerEnter={(e) => e.pointerType === "mouse" && (hold.current.hover = true)}
+      onPointerLeave={(e) => e.pointerType === "mouse" && (hold.current.hover = false)}
+      onFocus={(e) => (hold.current.focus = e.target.matches(":focus-visible"))}
+      onBlur={() => (hold.current.focus = false)}
+    >
       <Container>
         <SectionTitle
           id="brands-title"
-          size="sm"
-          index={`${brands.length}`}
-          label="Clients"
-          lines={["Brands we've", "worked with."]}
+          index={index}
+          total={total}
+          label="Our clients"
+          lines={["Brands we’ve", "worked with."]}
+          aside={
+            <div className="flex gap-3">
+              <button type="button" aria-label="Previous brands" className={arrow} onClick={() => step(-1)}>‹</button>
+              <button type="button" aria-label="Next brands" className={arrow} onClick={() => step(1)}>›</button>
+            </div>
+          }
         />
-      </Container>
 
-      <div
-        className="brands mt-10 overflow-hidden"
-        role="region"
-        aria-roledescription="carousel"
-        aria-label="Client brands"
-        onPointerEnter={() => (held.current = true)}
-        onPointerLeave={() => (held.current = false)}
-        onFocus={() => (held.current = true)}
-        onBlur={() => (held.current = false)}
-        tabIndex={0}
-      >
-        <div ref={track} className="flex w-max will-change-transform">
-          {Array.from({ length: COPIES }, (_, i) => (
-            <Group key={i} hidden={i > 0} />
+        <div
+          ref={view}
+          role="region"
+          aria-roledescription="carousel"
+          aria-label="Client brands"
+          tabIndex={0}
+          className="no-scrollbar mt-11 overflow-x-auto py-2.5"
+          onTouchStart={() => {
+            window.clearTimeout(resume.current);
+            gliding.current?.kill();
+            gliding.current = null;
+            hold.current.touch = true;
+          }}
+          onTouchEnd={() => {
+            resume.current = window.setTimeout(() => {
+              hold.current.touch = false;
+            }, 1200);
+          }}
+          onScroll={(e) => {
+            if (held() && !gliding.current) place(e.currentTarget.scrollLeft);
+          }}
+        >
+          <ul className="flex gap-[18px]">
+            {/* Only the middle copy is announced. */}
+            {Array.from({ length: COPIES }, (_, copy) =>
+              clients.map((client) => <BrandCard key={`${copy}-${client.name}`} client={client} hidden={copy !== 1} />),
+            )}
+          </ul>
+        </div>
+
+        <div role="group" aria-label="Choose which brands to show" className="mt-3 flex justify-center">
+          {STARTS.map((start, i) => (
+            <button
+              key={start}
+              type="button"
+              onClick={() => goTo(i)}
+              aria-label={`Show brands ${i + 1} of ${STARTS.length}`}
+              aria-current={i === active}
+              className="grid h-11 min-w-9 place-items-center px-1"
+            >
+              <span className={cn("block h-2 rounded-full transition-[width,background-color] duration-(--dur-base)", i === active ? "w-7 bg-accent" : "w-2 bg-line-frame")} />
+            </button>
           ))}
         </div>
-      </div>
-
-      <div role="group" aria-label="Choose which brands to show" className="mt-6 flex items-center justify-center">
-        {brandSlides.map((_, i) => (
-          <button
-            key={i}
-            type="button"
-            onClick={() => goTo(i)}
-            aria-label={`Show brands ${i + 1} of ${brandSlides.length}`}
-            aria-current={i === active}
-            className="grid h-11 min-w-9 place-items-center px-1.5"
-          >
-            <span
-              className={cn(
-                "block h-1.5 rounded-full transition-[width,background-color] duration-(--dur-base) ease-expo",
-                i === active ? "w-8 bg-accent" : "w-1.5 bg-line-frame hover:bg-nav",
-              )}
-            />
-          </button>
-        ))}
-      </div>
+      </Container>
     </section>
   );
 }

@@ -1,55 +1,78 @@
 "use client";
 
-import { useActionState, type ReactNode } from "react";
+import { useActionState, useState } from "react";
 import { sendInquiry } from "@/app/actions/inquiry";
-import { Button } from "@/components/ui/Button";
+import { BudgetDropdown } from "@/components/forms/BudgetDropdown";
+import { FormField } from "@/components/forms/FormField";
 import { Icon } from "@/components/ui/Icon";
-import type { InquiryField, InquiryState } from "@/lib/inquiry";
+import { LogoButton } from "@/components/ui/LogoButton";
+import { site } from "@/content/site";
+import { serviceOptions, type InquiryField, type InquiryState } from "@/lib/inquiry";
 
 const idle: InquiryState = { status: "idle" };
 
-const control =
-  "w-full rounded-tile bg-field px-4 py-3.5 text-body text-heading placeholder:text-placeholder " +
-  "border border-transparent transition-colors duration-(--dur-fast) focus:border-accent focus:outline-none aria-[invalid=true]:border-danger";
-
-function Field({ id, label, error, children }: { id: string; label: string; error?: string; children: ReactNode }) {
+function Step({ n, id, children }: { n: string; id?: string; children: string }) {
   return (
-    <div>
-      <label htmlFor={id} className="mb-2 block text-small font-medium text-heading">
-        {label}
-      </label>
+    <p id={id} className="mt-1.5 flex items-center gap-3 text-[12px] font-medium uppercase tracking-[0.18em] text-soft">
+      <b className="font-display text-small font-bold tracking-[0.08em] text-accent">{n}</b>
       {children}
-      {error && (
-        <p id={`${id}-error`} className="mt-2 text-small text-danger">
-          {error}
-        </p>
-      )}
+      <span aria-hidden="true" className="h-px flex-1 bg-line-brief" />
+    </p>
+  );
+}
+
+const small = "inline-block rounded-full border border-line-frame px-4 py-2.5 text-small font-medium text-accent hover:border-accent";
+
+/** Shown when no mail service is configured (or it failed): the brief, ready to send by hand. */
+function ManualSend({ brief }: { brief: string }) {
+  const [copy, setCopy] = useState("Copy brief");
+  return (
+    <div role="status" className="text-small leading-[1.6] text-soft">
+      <p>Your brief is ready. It is not sent yet: send it from your email app, or copy it and email {site.email}.</p>
+      <p className="my-3 flex flex-wrap gap-2">
+        <a className={small} href={`mailto:${site.email}?subject=${encodeURIComponent("New project brief")}&body=${encodeURIComponent(brief)}`}>
+          Open email app
+        </a>
+        <button
+          type="button"
+          className={small}
+          onClick={async () => {
+            try {
+              await navigator.clipboard.writeText(brief);
+              setCopy("Copied");
+            } catch {
+              setCopy("Select the text and copy it");
+            }
+          }}
+        >
+          {copy}
+        </button>
+      </p>
+      <textarea readOnly aria-label="Your brief" value={brief} className="h-28 w-full rounded-[12px] bg-(--c-input) p-3" />
     </div>
   );
 }
 
-/** Validates on the server (Zod) and keeps what you typed if something is wrong. */
+/** The "new project brief". Validates on the server and keeps what you typed if something is wrong. */
 export function ContactForm() {
   const [state, action, pending] = useActionState(sendInquiry, idle);
-  const values = state.status === "error" ? state.values : undefined;
+  const values = state.status === "error" || state.status === "manual" ? state.values : undefined;
   const errors: Partial<Record<InquiryField, string>> = state.status === "error" ? (state.errors ?? {}) : {};
-  const invalid = (f: InquiryField) => (errors[f] ? true : undefined);
-  const described = (f: InquiryField) => (errors[f] ? `${f}-error` : undefined);
 
   if (state.status === "success") {
     return (
-      <div className="flex min-h-80 flex-col items-start justify-center" role="status">
-        <span className="grid size-14 place-items-center rounded-full bg-accent text-on-accent">
+      <div role="status" className="flex min-h-80 flex-col items-start justify-center">
+        <span className="grid size-14 place-items-center rounded-full bg-accent text-ink">
           <Icon name="check" className="size-7" />
         </span>
-        <h3 className="mt-6 font-display text-h2 text-heading">Message sent</h3>
+        <h3 className="mt-6 font-display text-[34px] font-bold">Brief sent</h3>
         <p className="mt-3 max-w-[34ch] text-body">Thanks. We&apos;ll reply by email, usually within a working day.</p>
       </div>
     );
   }
 
   return (
-    <form action={action} noValidate className="grid gap-5">
+    <form action={action} noValidate className="flex flex-col gap-[22px]">
       {/* Honeypot: hidden from people and assistive tech, bots fill it. */}
       <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
         <label>
@@ -58,58 +81,52 @@ export function ContactForm() {
         </label>
       </div>
 
-      <Field id="name" label="Full name" error={errors.name}>
-        <input
-          id="name"
-          name="name"
-          type="text"
-          autoComplete="name"
-          placeholder="Your full name"
-          defaultValue={values?.name}
-          aria-invalid={invalid("name")}
-          aria-describedby={described("name")}
-          className={control}
-        />
-      </Field>
+      <div className="flex items-center justify-between">
+        <h3 className="font-display text-[24px] font-bold tracking-[-0.01em]">New project brief</h3>
+        <span aria-hidden="true" className="flex items-center gap-2 text-[11px] font-medium tracking-[0.2em] text-soft">
+          <i className="rec-dot size-2 rounded-full bg-accent" />
+          REC
+        </span>
+      </div>
 
-      <Field id="email" label="Email address" error={errors.email}>
-        <input
-          id="email"
-          name="email"
-          type="email"
-          inputMode="email"
-          autoComplete="email"
-          placeholder="you@company.com"
-          defaultValue={values?.email}
-          aria-invalid={invalid("email")}
-          aria-describedby={described("email")}
-          className={control}
-        />
-      </Field>
+      <Step n="01">About you</Step>
+      <div className="grid gap-3.5 md:grid-cols-2">
+        <FormField name="name" label="Name" required icon="user" autoComplete="name" defaultValue={values?.name} error={errors.name} />
+        <FormField name="email" label="Email" required icon="mail" type="email" inputMode="email" autoComplete="email" defaultValue={values?.email} error={errors.email} />
+        <FormField name="phone" label="Phone (optional)" icon="phone" type="tel" autoComplete="tel" defaultValue={values?.phone} error={errors.phone} />
+        <FormField name="company" label="Company (optional)" icon="building" autoComplete="organization" defaultValue={values?.company} error={errors.company} />
+      </div>
 
-      <Field id="message" label="Message" error={errors.message}>
-        <textarea
-          id="message"
-          name="message"
-          rows={5}
-          autoComplete="off"
-          placeholder="What are you making, and when do you need it?"
-          defaultValue={values?.message}
-          aria-invalid={invalid("message")}
-          aria-describedby={described("message")}
-          className={`${control} resize-y`}
-        />
-      </Field>
+      <Step n="02" id="need-label">What do you need?</Step>
+      <div role="group" aria-labelledby="need-label" className="flex flex-wrap gap-2.5">
+        {serviceOptions.map((s) => (
+          <label key={s} className="chip relative">
+            <input type="checkbox" name="service" value={s} defaultChecked={values?.services.includes(s)} className="absolute size-px opacity-0" />
+            <span>{s === "Editing and post" ? "Editing & post" : s}</span>
+          </label>
+        ))}
+      </div>
+
+      <Step n="03">Tell us about it</Step>
+      <FormField name="message" label="Tell us about the project, timing and budget range." required multiline defaultValue={values?.message} error={errors.message} />
+      <BudgetDropdown defaultValue={values?.budget} />
 
       {state.status === "error" && state.message && (
-        <p role="alert" className="rounded-tile border border-danger/50 px-4 py-3 text-small text-danger">
+        <p role="alert" className="rounded-[16px] border border-danger/50 px-4 py-3 text-small text-danger">
           {state.message}
         </p>
       )}
 
-      <Button type="submit" className="w-full" disabled={pending}>
-        {pending ? "Sending…" : "Send message"}
-      </Button>
+      <div className="mt-1 flex flex-wrap items-center justify-between gap-5">
+        <LogoButton type="submit" variant="primary" disabled={pending}>
+          {pending ? "Sending…" : "Send brief"}
+        </LogoButton>
+        <span className="text-[13px] text-soft">
+          <b className="text-accent">*</b> Required fields
+        </span>
+      </div>
+
+      {state.status === "manual" && <ManualSend key={state.brief} brief={state.brief} />}
     </form>
   );
 }

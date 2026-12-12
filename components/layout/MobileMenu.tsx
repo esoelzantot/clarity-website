@@ -3,8 +3,7 @@
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { useLenis } from "@/components/motion/SmoothScroll";
-import { Button } from "@/components/ui/Button";
+import { LogoButton } from "@/components/ui/LogoButton";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { LogoLockup } from "@/components/ui/Logo";
 import { gsap } from "@/lib/gsap";
@@ -26,7 +25,6 @@ const navIcons: Record<(typeof nav)[number]["label"], IconName> = {
 export function MobileMenu({ open, onClose, id }: Props) {
   const panel = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
-  const lenis = useLenis();
   const first = useRef(true);
 
   // Animate open / close.
@@ -38,7 +36,7 @@ export function MobileMenu({ open, onClose, id }: Props) {
     first.current = false;
 
     if (open) {
-      lenis?.stop();
+      document.documentElement.style.overflow = "hidden"; // lock page scroll behind the menu
       gsap.set(el, { visibility: "visible" });
       // `y: 0` resets the px offset GSAP derives from the initial CSS translate.
       gsap.fromTo(
@@ -53,7 +51,7 @@ export function MobileMenu({ open, onClose, id }: Props) {
       );
       el.querySelector<HTMLElement>("a")?.focus();
     } else {
-      lenis?.start();
+      document.documentElement.style.overflow = "";
       gsap.to(el, {
         y: 0,
         yPercent: -100,
@@ -67,7 +65,7 @@ export function MobileMenu({ open, onClose, id }: Props) {
     return () => {
       gsap.killTweensOf([el, rows]);
     };
-  }, [open, lenis]);
+  }, [open]);
 
   // Esc closes; close on route change.
   useEffect(() => {
@@ -86,7 +84,7 @@ export function MobileMenu({ open, onClose, id }: Props) {
       aria-modal="true"
       aria-label="Menu"
       inert={!open}
-      className="fixed inset-0 z-(--z-menu) flex flex-col bg-canvas min-[960px]:hidden"
+      className="fixed inset-0 z-(--z-menu) flex flex-col bg-canvas lg:hidden"
       style={{ transform: "translateY(-100%)", visibility: "hidden" }}
     >
       <div className="flex h-(--header-h) shrink-0 items-center justify-between border-b border-line px-(--gutter)">
@@ -136,7 +134,7 @@ export function MobileMenu({ open, onClose, id }: Props) {
         </nav>
 
         <div className="mt-6 border-t border-line pt-6" data-menu-row>
-          <Button href={primaryCta.href} onClick={onClose} className="w-full">{primaryCta.label}</Button>
+          <LogoButton href={primaryCta.href} onClick={onClose} className="w-full">{primaryCta.label}</LogoButton>
 
           <ul className="mt-4 grid gap-3">
             <li>
