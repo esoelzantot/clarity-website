@@ -1,4 +1,4 @@
-import { FeedbackCard } from "@/components/feedback/FeedbackCard";
+import { FeedbackSlider } from "@/components/feedback/FeedbackSlider";
 import { Container } from "@/components/ui/Container";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 import { feedback, feedbackNote } from "@/content/feedback";
@@ -19,11 +19,7 @@ export function Feedback({ index, total }: { index: number; total: number }) {
             lines={["What our clients", "say about us."]}
             aside={feedbackNote}
           />
-          <div className="mt-12 grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-5">
-            {feedback.map((item) => (
-              <FeedbackCard key={item.role} item={item} />
-            ))}
-          </div>
+          <FeedbackSlider items={feedback} />
         </Container>
       </section>
     </>
