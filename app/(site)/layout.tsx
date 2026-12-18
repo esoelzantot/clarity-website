@@ -4,6 +4,9 @@ import { Header } from "@/components/layout/Header";
 import { socialLinks } from "@/content/site";
 import { getServices, getSettings } from "@/lib/data";
 
+/** Published edits show within five minutes by themselves, and straight away when the dashboard saves. */
+export const revalidate = 300;
+
 /** The public website: skip link, header, page, footer. */
 export default async function SiteLayout({ children }: { children: ReactNode }) {
   const [settings, services] = await Promise.all([getSettings(), getServices()]);
