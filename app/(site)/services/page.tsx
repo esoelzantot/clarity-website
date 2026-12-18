@@ -24,6 +24,8 @@ export default async function ServicesPage() {
     <>
       <Container className="pt-10 max-md:pt-20">
         <PageHero
+          chips={["Commercial", "Photography", "Videography", "Editing"]}
+          scene="Scene 03 · Services"
           eyebrow="Our services"
           lines={["Everything you need", "to tell the story."]}
           sub="From the first idea to the final delivery, planned, shot and finished under one roof."
