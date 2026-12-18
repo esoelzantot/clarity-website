@@ -11,7 +11,7 @@ export function Contact({ email }: { email: string }) {
     <section id="contact" aria-labelledby="contact-title" className="relative pt-14">
       <PageBackdrop className="-top-[180px]" markClassName="top-[60px]" />
       <Container>
-        <div className="card surface-dots !border-0 grid grid-cols-[minmax(0,1fr)] gap-14 p-14 max-md:gap-8 max-md:p-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <div className="tick-card surface-dots !border-0 grid grid-cols-[minmax(0,1fr)] gap-14 p-14 max-md:gap-8 max-md:p-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
           <LogoMark className="pointer-events-none !absolute -bottom-[90px] -left-[70px] !z-0 w-[300px] opacity-[0.05]" sizes="300px" />
           <div>
             <SectionHeading id="contact-title" lines={["Tell us about", "your project."]} className="mt-9" />
@@ -21,7 +21,7 @@ export function Contact({ email }: { email: string }) {
             </LogoButton>
           </div>
           <div className="border border-line-brief bg-brief">
-            <div aria-hidden="true" className="clap" />
+            <div aria-hidden="true" className="film-bar" />
             <div className="px-8 pb-8 pt-7 max-md:p-[18px]">
               <ContactForm email={email} />
             </div>

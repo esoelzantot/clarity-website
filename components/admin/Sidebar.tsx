@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
 import { signOutAction } from "@/app/(admin)/admin/actions";
 import { LogoMark } from "@/components/ui/Logo";
 
@@ -29,6 +30,11 @@ const views = [
 
 export function Sidebar({ unread }: { unread: number }) {
   const pathname = usePathname();
+  const nav = useRef<HTMLElement>(null);
+  // On phones the tabs scroll sideways: keep the current one in view.
+  useEffect(() => {
+    nav.current?.querySelector<HTMLElement>('[aria-current="page"]')?.scrollIntoView({ inline: "center", block: "nearest" });
+  }, [pathname]);
   return (
     <aside aria-label="Dashboard">
       <div className="side">
@@ -38,7 +44,7 @@ export function Sidebar({ unread }: { unread: number }) {
             Clarity<small>Studio</small>
           </span>
         </div>
-        <nav aria-label="Sections">
+        <nav ref={nav} aria-label="Sections">
           {views.map(([key, label, href]) => {
             const on = href === "/admin" ? pathname === href : pathname.startsWith(href);
             return (

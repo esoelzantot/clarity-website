@@ -206,3 +206,6 @@
 .adm .card h3{margin-bottom:4px}
 .adm form.card{max-width:640px;display:block}
 .adm .seg input{pointer-events:none}
+
+/* Tailwind's reset flattens headings; the design uses the browser sizes. */
+.adm h2{font-size:1.5em}.adm h3{font-size:1.17em}

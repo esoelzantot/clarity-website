@@ -25,7 +25,7 @@ export function Services({ index, total, items }: { index: number; total: number
         <ul className="mt-14 grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-5">
           {items.map((item, i) => (
             <li key={item.title} className="flex">
-              <Link href="/services" className="group card surface-dots flex min-h-[400px] w-full flex-col px-[30px] pb-7 pt-[30px]">
+              <Link href="/services" className="group tick-card surface-dots flex min-h-[400px] w-full flex-col px-[30px] pb-7 pt-[30px]">
                 <LogoMark className="!absolute -bottom-[30px] -right-6 !z-0 w-[170px] opacity-[0.05]" sizes="170px" />
                 <div className="mb-12 flex items-start justify-between">
                   <span className="icon-box grid size-14 place-items-center border border-line-icon bg-field text-accent">
@@ -48,7 +48,7 @@ export function Services({ index, total, items }: { index: number; total: number
             </li>
           ))}
           <li className="col-span-full">
-            <Link href="/contact" className="group card block !border-accent bg-accent text-ink [--tick:rgb(3_20_17/0.55)]">
+            <Link href="/contact" className="group tick-card block !border-accent bg-accent text-ink [--tick:rgb(3_20_17/0.55)]">
               <div className="flex flex-wrap items-center justify-between gap-5 px-11 py-9 max-md:px-8">
                 <div>
                   <h3 className="font-display text-[clamp(28px,3.4vw,40px)] font-bold leading-[1.05] tracking-[-0.02em]">{copy.cta.title}</h3>
