@@ -25,18 +25,21 @@ for (const [name, items] of Object.entries(sets)) {
   const col = db.collection(name);
   if (!(await col.limit(1).get()).empty) { console.log(`${name}: already has content, skipped`); continue; }
   const batch = db.batch();
-  for (const { id, ...data } of items) batch.set(col.doc(id), data);
+  const now = new Date().toISOString();
+  for (const { id, ...data } of items) batch.set(col.doc(id), { ...data, createdAt: now, updatedAt: now });
   await batch.commit();
   console.log(`${name}: wrote ${items.length}`);
 }
 
-const config = db.collection("config");
-for (const [doc, values] of [["pages", pageDefaults], ["settings", settingDefaults]]) {
-  if ((await config.doc(doc).get()).exists) { console.log(`${doc}: kept`); continue; }
-  await config.doc(doc).set(values);
-  console.log(`${doc}: written`);
+for (const [label, ref, values] of [
+  ["pages/content", db.collection("pages").doc("content"), pageDefaults],
+  ["settings/site", db.collection("settings").doc("site"), settingDefaults],
+]) {
+  if ((await ref.get()).exists) { console.log(`${label}: kept`); continue; }
+  await ref.set(values);
+  console.log(`${label}: written`);
 }
-await config.doc("meta").set({ seeded: true }, { merge: true });
+await db.collection("system").doc("meta").set({ seeded: true }, { merge: true });
 
 if (withSamples) {
   const batch = db.batch();

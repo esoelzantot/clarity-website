@@ -6,6 +6,8 @@ type Managed = {
   /** Published items show on the website; hidden ones only in the dashboard. */
   live: boolean;
   order: number;
+  createdAt?: string;
+  updatedAt?: string;
 };
 
 export type Project = Managed & {
