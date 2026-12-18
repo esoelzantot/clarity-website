@@ -4,7 +4,7 @@ import { ServiceRow } from "@/components/services/ServiceRow";
 import { CtaSection } from "@/components/sections/CtaSection";
 import { Stats } from "@/components/sections/Stats";
 import { Container } from "@/components/ui/Container";
-import { LogoButton } from "@/components/ui/LogoButton";
+import { pageHeroes } from "@/content/page-heroes";
 import { PageHero } from "@/components/ui/PageHero";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 import { StoryCards } from "@/components/work/StoryCards";
@@ -24,22 +24,8 @@ export default async function AboutPage() {
   const gap = "mt-[120px] max-[860px]:mt-20";
   return (
     <>
-      <Container className="pt-10 max-md:pt-20">
-        <PageHero
-          chips={["One team", "Plan it", "Shoot it", "Finish it"]}
-          scene="Scene 04 · About"
-          eyebrow="About us"
-          lines={[first, rest.join(" ")]}
-          sub="A photography and video production studio. Images and films made with craft and a cinematic eye."
-          actions={
-            <>
-              <LogoButton href="/contact" variant="primary">
-                Start a project
-              </LogoButton>
-              <LogoButton href="/work">See our work</LogoButton>
-            </>
-          }
-        />
+      <Container>
+        <PageHero content={{ ...pageHeroes.about, lines: [first, rest.join(" ")] }} />
         <SectionTitle className={gap} index="01" label="Who we are" lines={["What we", "stand for."]} />
         <StoryCards items={aboutValues} />
 

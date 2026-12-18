@@ -3,10 +3,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CtaSection } from "@/components/sections/CtaSection";
 import { Container } from "@/components/ui/Container";
-import { PageBackdrop } from "@/components/ui/PageBackdrop";
+import { PageHero } from "@/components/ui/PageHero";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 import { ProjectMedia } from "@/components/work/ProjectMedia";
 import { StoryCards } from "@/components/work/StoryCards";
+import type { PageHeroContent } from "@/content/page-heroes";
 import { projectStory } from "@/content/stories";
 import { getProject, getProjects } from "@/lib/data";
 import { pageMetadata } from "@/lib/seo";
@@ -39,18 +40,19 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
     ["Delivered", project.delivered],
   ];
 
+  const words = project.title.split(" ");
+  const hero: PageHeroContent = {
+    name: project.title,
+    icon: "play",
+    lines: words.length > 1 ? [words.slice(0, -1).join(" "), words[words.length - 1]] : [project.title, ""],
+    sub: project.summary,
+    tags: [],
+  };
+
   return (
     <>
-      <Container className="relative pt-10 max-md:pt-20">
-        <PageBackdrop className="-top-[260px]" />
-        <Link href="/work" className="inline-block py-3 text-[14px] text-accent hover:underline">
-          ← All projects
-        </Link>
-        <header className="pb-12 pt-8 text-center">
-          <p className="mt-[22px] inline-block rounded-full border border-line-frame px-[18px] py-2 text-[18px] font-semibold uppercase leading-[1.7] tracking-[0.14em] text-body">{project.category}</p>
-          <h1 className="font-display text-[clamp(40px,7vw,92px)] font-bold leading-[1.02]">{project.title}</h1>
-          {project.summary && <p className="mx-auto mt-[22px] max-w-[560px] text-[18px] leading-[1.7] text-body">{project.summary}</p>}
-        </header>
+      <Container className="relative">
+        <PageHero content={hero} trail={[{ label: "Home", href: "/" }, { label: "Work", href: "/work" }]} />
 
         <ProjectMedia project={project} />
 
