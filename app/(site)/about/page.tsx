@@ -26,6 +26,8 @@ export default async function AboutPage() {
     <>
       <Container className="pt-10 max-md:pt-20">
         <PageHero
+          chips={["One team", "Plan it", "Shoot it", "Finish it"]}
+          scene="Scene 04 · About"
           eyebrow="About us"
           lines={[first, rest.join(" ")]}
           sub="A photography and video production studio. Images and films made with craft and a cinematic eye."

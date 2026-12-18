@@ -21,6 +21,8 @@ export default async function WorkPage() {
     <>
       <Container className="pt-[72px] max-md:pt-20">
         <PageHero
+          chips={["Events", "Videography", "Photography", "Commercial"]}
+          scene="Scene 02 · Work"
           eyebrow="Our work"
           lines={["Every frame,", "every story."]}
           sub="Films, photography and campaigns we have planned, shot and finished."
