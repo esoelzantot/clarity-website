@@ -2,32 +2,20 @@ import Link from "next/link";
 import { Container } from "@/components/ui/Container";
 import { Icon } from "@/components/ui/Icon";
 import { LogoLockup } from "@/components/ui/Logo";
-import { nav, primaryCta, site } from "@/content/site";
-import { serviceOptions } from "@/lib/inquiry";
+import { nav, primaryCta, site, type Social } from "@/content/site";
+import type { Service } from "@/lib/types";
 
 type FooterLink = { label: string; href: string };
-
-const columns: { title: string; links: FooterLink[] }[] = [
-  { title: "Company", links: nav.map((n) => ({ label: n.label, href: n.href })) },
-  {
-    title: "Services",
-    links: serviceOptions
-      .filter((s) => s !== "Not sure yet")
-      .map((s) => ({ label: s === "Editing and post" ? "Editing & post" : s, href: "/#services" })),
-  },
-  {
-    title: "Contact",
-    links: [
-      { label: site.email, href: `mailto:${site.email}` },
-      { label: primaryCta.label, href: primaryCta.href },
-    ],
-  },
-];
 
 const linkClass = "block py-2 leading-normal text-body transition-colors duration-(--dur-fast) [overflow-wrap:anywhere] hover:text-accent";
 
 /** Lockup, pitch and social tiles on the left; three titled link columns on the right. */
-export function Footer() {
+export function Footer({ email, socials, services }: { email: string; socials: Social[]; services: Service[] }) {
+  const columns: { title: string; links: FooterLink[] }[] = [
+    { title: "Company", links: nav.map((n) => ({ label: n.label, href: n.href })) },
+    { title: "Services", links: services.map((s) => ({ label: s.title, href: "/services" })) },
+    { title: "Contact", links: [{ label: email, href: `mailto:${email}` }, { label: primaryCta.label, href: primaryCta.href }] },
+  ];
   return (
     <footer className="relative mt-[140px] overflow-x-clip border-t border-line-footer">
       {/* Soft glow behind the brand column. */}
@@ -40,7 +28,7 @@ export function Footer() {
           </Link>
           <p className="mt-7 text-[17px] leading-[1.75] text-body">{site.tagline}</p>
           <ul className="mt-7 flex gap-3">
-            {site.social.map((s) => (
+            {socials.map((s) => (
               <li key={s.label}>
                 <a
                   href={s.href}

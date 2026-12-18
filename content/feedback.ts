@@ -1,16 +1,16 @@
-/*
- * TODO: REPLACE — SAMPLE reviews. The quotes, names, roles and ratings are dummy data from the design.
- * They are visible on the site (including production) by request, under the "Sample reviews" note.
- * Before launch: put real feedback here and remove the note, or set `showFeedback` to false.
- */
-export const showFeedback = true;
+import type { Feedback } from "@/lib/types";
 
+/*
+ * TODO: REPLACE — SAMPLE reviews from the design: invented names, quotes and ratings.
+ * They are Published on purpose for now (also in production), under a "sample reviews" note.
+ * Replace them in the dashboard (Feedback) with real ones, then drop the note below.
+ */
 export const feedbackNote = "Sample reviews, to be replaced with real client feedback before launch.";
 
-export type Feedback = { quote: string; name: string; role: string; rating: number };
+const f = (n: number, role: string, quote: string): Feedback => ({ id: `sample-${n + 1}`, name: "Client name", role, quote, rating: 5, image: "", live: true, order: n });
 
-export const feedback: readonly Feedback[] = [
-  { quote: "They planned the shoot so well that the day itself felt easy. The film looks exactly like the brief.", name: "Client name", role: "Marketing lead, Brand", rating: 5 },
-  { quote: "Clear direction, a calm crew, and a final design we did not need to touch.", name: "Client name", role: "Founder, Brand", rating: 5 },
-  { quote: "One team from concept to delivery, and every platform cut arrived on time.", name: "Client name", role: "Brand manager, Company", rating: 5 },
+export const feedbackSeed: Feedback[] = [
+  f(0, "Marketing lead, Brand", "They planned the shoot so well that the day itself felt easy. The film looks exactly like the brief."),
+  f(1, "Founder, Brand", "Clear direction, a calm crew, and a final design we did not need to touch."),
+  f(2, "Brand manager, Company", "One team from concept to delivery, and every platform cut arrived on time."),
 ];

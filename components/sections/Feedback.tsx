@@ -1,9 +1,12 @@
 import { FeedbackSlider } from "@/components/feedback/FeedbackSlider";
 import { Container } from "@/components/ui/Container";
 import { SectionTitle } from "@/components/ui/SectionTitle";
-import { feedback, feedbackNote } from "@/content/feedback";
+import { feedbackNote } from "@/content/feedback";
+import type { Feedback as Review } from "@/lib/types";
 
-export function Feedback({ index, total }: { index: number; total: number }) {
+export function Feedback({ index, total, items }: { index: number; total: number; items: Review[] }) {
+  // The "sample" note goes away by itself once every shown review is a real one.
+  const sample = items.some((r) => r.id.startsWith("sample-"));
   return (
     <>
       <Container className="mt-[140px] px-8 md:px-8">
@@ -11,15 +14,8 @@ export function Feedback({ index, total }: { index: number; total: number }) {
       </Container>
       <section id="feedback" aria-labelledby="feedback-title" className="pt-(--section-y)">
         <Container>
-          <SectionTitle
-            id="feedback-title"
-            index={index}
-            total={total}
-            label="Client feedback"
-            lines={["What our clients", "say about us."]}
-            aside={feedbackNote}
-          />
-          <FeedbackSlider items={feedback} />
+          <SectionTitle id="feedback-title" index={index} total={total} label="Client feedback" lines={["What our clients", "say about us."]} aside={sample ? feedbackNote : undefined} />
+          <FeedbackSlider items={items} />
         </Container>
       </section>
     </>

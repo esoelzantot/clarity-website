@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { FeedbackCard } from "@/components/feedback/FeedbackCard";
-import type { Feedback } from "@/content/feedback";
+import type { Feedback } from "@/lib/types";
 import { cn } from "@/lib/cn";
 
 const INTERVAL = 4000;
@@ -79,7 +79,7 @@ export function FeedbackSlider({ items }: { items: readonly Feedback[] }) {
         className="no-scrollbar relative flex snap-x snap-mandatory gap-5 overflow-x-auto py-1 lg:grid lg:grid-cols-3 lg:overflow-visible"
       >
         {items.map((item) => (
-          <li key={item.role} className="grid shrink-0 basis-full snap-start md:basis-[calc((100%-20px)/2)]">
+          <li key={item.id} className="grid shrink-0 basis-full snap-start md:basis-[calc((100%-20px)/2)]">
             <FeedbackCard item={item} />
           </li>
         ))}
