@@ -3,9 +3,8 @@ import { ServiceRow } from "@/components/services/ServiceRow";
 import { CtaSection } from "@/components/sections/CtaSection";
 import { Process } from "@/components/sections/Process";
 import { Container } from "@/components/ui/Container";
-import { LogoButton } from "@/components/ui/LogoButton";
+import { pageHeroes } from "@/content/page-heroes";
 import { PageHero } from "@/components/ui/PageHero";
-import { ScrollButton } from "@/components/ui/ScrollButton";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 import { serviceCategory } from "@/content/services";
 import { getProjects, getServices } from "@/lib/data";
@@ -22,22 +21,8 @@ export default async function ServicesPage() {
   const pad = (n: number) => String(n).padStart(2, "0");
   return (
     <>
-      <Container className="pt-10 max-md:pt-20">
-        <PageHero
-          chips={["Commercial", "Photography", "Videography", "Editing"]}
-          scene="Scene 03 · Services"
-          eyebrow="Our services"
-          lines={["Everything you need", "to tell the story."]}
-          sub="From the first idea to the final delivery, planned, shot and finished under one roof."
-          actions={
-            <>
-              <LogoButton href="/contact" variant="primary">
-                Start a project
-              </LogoButton>
-              <ScrollButton target="all-services">Browse services</ScrollButton>
-            </>
-          }
-        />
+      <Container>
+        <PageHero content={pageHeroes.services} />
         <div id="all-services" className="scroll-mt-[100px]">
           <SectionTitle index="Services" label="What we make" lines={["Pick what", "you need."]} />
         </div>

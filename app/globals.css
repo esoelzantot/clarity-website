@@ -106,6 +106,91 @@
     -webkit-text-stroke: 1.5px var(--c-accent);
   }
 
+  /* ── Inner-page hero ──────────────────────────────── */
+  .pull-focus {
+    display: inline-block;
+    animation: pull-focus 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  @keyframes pull-focus {
+    from {
+      filter: blur(12px);
+      opacity: 0.2;
+    }
+    to {
+      filter: blur(0);
+      opacity: 1;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pull-focus {
+      animation: none;
+    }
+  }
+  .hero-tile {
+    position: absolute;
+    inset-block-start: 132px;
+    inset-inline-end: 0;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 150px;
+    height: 150px;
+    border: 1.5px solid transparent;
+    border-start-start-radius: 48px;
+    border-start-end-radius: 6px;
+    border-end-end-radius: 48px;
+    border-end-start-radius: 6px;
+    color: var(--c-accent);
+    background:
+      linear-gradient(150deg, #0c2c24, #061a15 70%) padding-box,
+      linear-gradient(135deg, #7fe8c8, #1f4a3e 35%, #163a30 65%, #7fe8c8) border-box;
+    box-shadow: 0 20px 50px rgb(0 0 0 / 0.4);
+  }
+  .hero-tile svg {
+    width: 68px;
+    height: 68px;
+  }
+  .hero-tile::before {
+    content: "";
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    width: 30px;
+    height: 26px;
+    border-start-end-radius: 4px;
+    border-end-start-radius: 12px;
+    background: var(--c-brand);
+  }
+  @media (max-width: 900px) {
+    .hero-tile {
+      position: relative;
+      inset: auto;
+      width: 64px;
+      height: 64px;
+      margin-block-end: 24px;
+      border-start-start-radius: 22px;
+      border-start-end-radius: 4px;
+      border-end-end-radius: 22px;
+      border-end-start-radius: 4px;
+    }
+    .hero-tile svg {
+      width: 32px;
+      height: 32px;
+    }
+    .hero-tile::before {
+      width: 16px;
+      height: 14px;
+      border-start-end-radius: 3px;
+      border-end-start-radius: 8px;
+    }
+  }
+  /* Dashes that always fit the width: the gap grows so the last dash is never cut. */
+  .film-strip {
+    height: 10px;
+    background: linear-gradient(90deg, var(--c-line-field) 14px, transparent 14px) 0 0 / 26px 10px;
+    background-repeat: space;
+  }
+
   /* ── Pill button with the logo badge ──────────────── */
   .btn {
     display: inline-flex;
