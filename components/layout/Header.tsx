@@ -8,11 +8,11 @@ import { Icon } from "@/components/ui/Icon";
 import { LogoLockup } from "@/components/ui/Logo";
 import { LogoButton } from "@/components/ui/LogoButton";
 import { MobileMenu } from "./MobileMenu";
-import { nav, primaryCta, site } from "@/content/site";
+import { isActive, nav, primaryCta, site, type Social } from "@/content/site";
 import { cn } from "@/lib/cn";
 
 /** Sticky, blurred, 80px header: lockup, pill nav, CTA. Below 960px the nav and CTA move into the menu. */
-export function Header() {
+export function Header({ email, socials }: { email: string; socials: Social[] }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
@@ -28,7 +28,7 @@ export function Header() {
           <nav aria-label="Main" className="max-lg:hidden">
             <ul className="flex items-center gap-1.5 rounded-full border border-line bg-pill p-1.5 text-small">
               {nav.map((item) => {
-                const active = item.href === pathname;
+                const active = isActive(pathname, item.href);
                 return (
                   <li key={item.href}>
                     <Link
@@ -63,7 +63,7 @@ export function Header() {
         </Container>
       </header>
       {/* Outside the header: its backdrop-filter would otherwise become the containing block of the fixed menu. */}
-      <MobileMenu open={open} onClose={close} id="mobile-menu" />
+      <MobileMenu open={open} onClose={close} id="mobile-menu" email={email} socials={socials} />
     </>
   );
 }

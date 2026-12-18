@@ -8,10 +8,10 @@ import { Icon, type IconName } from "@/components/ui/Icon";
 import { LogoLockup } from "@/components/ui/Logo";
 import { gsap } from "@/lib/gsap";
 import { motion, prefersReducedMotion } from "@/lib/motion";
-import { nav, primaryCta, site } from "@/content/site";
+import { isActive, nav, primaryCta, site, type Social } from "@/content/site";
 import { cn } from "@/lib/cn";
 
-type Props = { open: boolean; onClose: () => void; id: string };
+type Props = { open: boolean; onClose: () => void; id: string; email: string; socials: Social[] };
 
 const navIcons: Record<(typeof nav)[number]["label"], IconName> = {
   Home: "home",
@@ -22,7 +22,7 @@ const navIcons: Record<(typeof nav)[number]["label"], IconName> = {
 };
 
 /** Full-screen menu. Panel slides in on transform; rows stagger in. Esc and link clicks close it. */
-export function MobileMenu({ open, onClose, id }: Props) {
+export function MobileMenu({ open, onClose, id, email, socials }: Props) {
   const panel = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
   const first = useRef(true);
@@ -103,7 +103,7 @@ export function MobileMenu({ open, onClose, id }: Props) {
         <nav aria-label="Main">
           <ul className="grid gap-2">
             {nav.map((item) => {
-              const active = item.href === pathname;
+              const active = isActive(pathname, item.href);
               return (
                 <li key={item.href} data-menu-row>
                   <Link
@@ -139,19 +139,19 @@ export function MobileMenu({ open, onClose, id }: Props) {
           <ul className="mt-4 grid gap-3">
             <li>
               <a
-                href={`mailto:${site.email}`}
+                href={`mailto:${email}`}
                 className="panel flex min-h-16 items-center gap-4 px-4 py-3 transition-colors duration-(--dur-fast) hover:border-accent"
               >
                 <Icon name="mail" className="size-5 shrink-0 text-accent" />
                 <span className="min-w-0">
                   <span className="block text-label uppercase text-muted">Email us</span>
-                  <span className="block break-all text-small font-medium text-heading">{site.email}</span>
+                  <span className="block break-all text-small font-medium text-heading">{email}</span>
                 </span>
               </a>
             </li>
-            <li>
+            <li className={socials.length ? undefined : "hidden"}>
               <ul className="grid grid-cols-2 gap-3">
-                {site.social.map((s) => (
+                {socials.map((s) => (
                   <li key={s.label}>
                     <a
                       href={s.href}

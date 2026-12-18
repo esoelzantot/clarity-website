@@ -217,18 +217,18 @@
   }
 
   /* ── Card: corner ticks and a light sweep on hover ── */
-  .card {
+  .tick-card {
     position: relative;
     overflow: hidden;
     border: 1px solid var(--c-line);
     --tick: rgb(234 247 242 / 0.5);
     transition: border-color var(--dur-fast), transform var(--dur-fast);
   }
-  .card > * {
+  .tick-card > * {
     position: relative;
     z-index: 1;
   }
-  .card::before {
+  .tick-card::before {
     --t: linear-gradient(var(--tick), var(--tick));
     content: "";
     position: absolute;
@@ -243,7 +243,7 @@
     background-repeat: no-repeat;
     transition: inset var(--dur-base);
   }
-  .card::after {
+  .tick-card::after {
     content: "";
     position: absolute;
     top: 0;
@@ -256,18 +256,18 @@
     transform: skewX(-18deg);
     transition: left var(--dur-slow) var(--motion-inout);
   }
-  .card:hover::after {
+  .tick-card:hover::after {
     left: 130%;
   }
-  a.card:hover {
+  a.tick-card:hover {
     --tick: var(--c-accent);
     border-color: var(--c-accent);
     transform: translateY(-4px);
   }
-  a.card.bg-accent:hover {
+  a.tick-card.bg-accent:hover {
     --tick: rgb(3 20 17 / 0.55);
   }
-  a.card:hover::before {
+  a.tick-card:hover::before {
     inset: 8px;
   }
   .icon-box {
@@ -282,7 +282,7 @@
     transform: scale(1.25);
     transition: opacity var(--dur-base), transform var(--dur-base);
   }
-  a.card:hover .icon-box::after {
+  a.tick-card:hover .icon-box::after {
     opacity: 1;
     transform: scale(1);
   }
@@ -328,7 +328,7 @@
     border-radius: 2px;
     background: repeating-linear-gradient(90deg, rgb(156 192 181 / 0.3) 0 12px, transparent 12px 24px);
   }
-  .clap {
+  .film-bar {
     height: 10px;
     border-bottom: 1px solid var(--c-line-frame);
     background: repeating-linear-gradient(115deg, var(--c-accent) 0 14px, var(--c-ink) 14px 28px);
@@ -494,10 +494,10 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-  .card::after {
+  .tick-card::after {
     display: none;
   }
-  a.card:hover,
+  a.tick-card:hover,
   .lift:hover {
     transform: none;
   }

@@ -1,36 +1,69 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Clarity Media Production
 
-## Getting Started
-
-First, run the development server:
+Website and content dashboard for Clarity Media Production. Next.js 16 (App Router), Tailwind 4, Firebase (Firestore + Auth).
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev          # http://localhost:3000
+npm run build && npm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Without any Firebase settings the site runs on the starter content in `content/*.ts` and `/admin` shows
+"not connected". Nothing else is needed to work on the website pages.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Routes
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Route | What it is |
+| --- | --- |
+| `/` `/work` `/work/[slug]` `/services` `/about` `/contact` | The website. Unknown project slugs return 404. |
+| `/admin` | The dashboard (sign-in required): overview, projects, services, brands, feedback, messages, page content, settings. |
 
-## Learn More
+The site reads everything through `lib/data.ts`: Published items only, from Firestore when it is connected,
+otherwise from the seed files. Saving in the dashboard refreshes the website immediately.
 
-To learn more about Next.js, take a look at the following resources:
+## Connect Firebase (once)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. Firebase console: create a project. Build > **Firestore Database** (production mode) and Build > **Authentication** > Sign-in method > **Email/Password**.
+2. Project settings > Service accounts > **Generate new private key**. Project settings > General > copy the **Web API key**.
+3. Put the values in `.env.local` (see `.env.example`; the file is git-ignored). On Vercel add the same variables under Settings > Environment Variables:
+   `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`, `FIREBASE_WEB_API_KEY`.
+4. Firestore rules: deny all client access (the app only talks to Firestore from the server):
+   ```
+   rules_version = '2';
+   service cloud.firestore { match /databases/{db}/documents { match /{document=**} { allow read, write: if false; } } }
+   ```
+5. Create the first admin and load the starter content:
+   ```bash
+   npm run admin:create   # asks for the email and password, sets the admin claim
+   npm run seed           # projects, services, brands, sample reviews, texts (only fills empty collections)
+   ```
+6. Optional: `RESEND_API_KEY` (+ `INQUIRY_TO_EMAIL`, `INQUIRY_FROM_EMAIL`) emails every new brief to the studio.
+   Briefs are always saved to Messages first; the email is only a notification.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Images and videos are **links**: paste a full `https://` link in the dashboard (YouTube or Vimeo links, or a
+direct `.mp4` / `.webm`, for films). Nothing is uploaded or stored by the app.
 
-## Deploy on Vercel
+Password reset: "Forgot password?" on the login screen sends Firebase's reset email.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Placeholders (all marked `TODO` in the code)
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `content/feedback.ts`: sample client reviews, Published on purpose until real ones replace them.
+- `content/pages.ts`: the four stat numbers (`TODO: VERIFY`).
+- `content/stories.ts`: generic "story" texts on project pages and About.
+- `content/projects.ts`: "Project title" samples; shown in development only, never in production.
+- Hero showreel: "Showreel coming soon" until `hero.reel.video` is set in `content/home.ts`.
+
+## Local work with the Firebase emulators
+
+```bash
+npx firebase-tools@13 emulators:start --only auth,firestore --project demo-clarity
+# then, with FIREBASE_PROJECT_ID=demo-clarity FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099
+npm run admin:create && npm run seed -- --samples   # --samples adds the five "Sample:" messages
+```
+
+## Security notes
+
+- Every dashboard page and every server action re-checks the session cookie on the server (`lib/auth.ts`); `proxy.ts` is only a quick redirect.
+- Sign-in: Firebase Auth email + password, admin custom claim required, `httpOnly` `SameSite=Lax` `Secure` session cookie, revocation checked.
+- Login, password reset and the contact form are rate limited (counters in Firestore). All input is validated with Zod on the server.
+- No secrets in the repo: credentials come from environment variables only.

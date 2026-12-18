@@ -4,13 +4,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { BrandCard } from "@/components/brands/BrandCard";
 import { Container } from "@/components/ui/Container";
 import { SectionTitle } from "@/components/ui/SectionTitle";
-import { clients } from "@/content/home";
+import type { Brand } from "@/lib/types";
 import { gsap } from "@/lib/gsap";
 import { cn } from "@/lib/cn";
 
 const SPEED = 36; // px per second
-/** First card of each dot's segment. */
-const STARTS = [0, 4, 7] as const;
+/** First card of each dot's segment: [0, 4, 7] for ten brands, a single page for a handful. */
+const startsFor = (n: number) => (n >= 6 ? [0, Math.round(n * 0.4), Math.round(n * 0.7)] : [0]);
 const COPIES = 3; // the middle copy is "home", so there is always a set to swipe into on both sides
 
 const arrow =
@@ -20,7 +20,10 @@ const arrow =
  * Brand marquee on a native scroll container: it drifts by itself (by request, also under reduced motion),
  * swipes on touch, and has prev/next arrows and dots. Hover, keyboard focus and touch pause it.
  */
-export function Brands({ index, total }: { index: number; total: number }) {
+export function Brands({ index, total, brands }: { index: number; total: number; brands: Brand[] }) {
+  const count = brands.length;
+  const starts = startsFor(count);
+  const moving = count >= 4; // a few logos just sit in a row
   const view = useRef<HTMLDivElement>(null);
   const pos = useRef(0); // exact position; scrollLeft may be rounded by the browser
   const dims = useRef({ group: 0, pitch: 1 });
@@ -40,19 +43,19 @@ export function Brands({ index, total }: { index: number; total: number }) {
     el.scrollLeft = pos.current;
     const card = (pos.current - group) / pitch;
     let segment = 0;
-    STARTS.forEach((s, i) => {
+    startsFor(count).forEach((s, i) => {
       if (card >= s - 0.5) segment = i;
     });
     setActive(segment);
-  }, []);
+  }, [count]);
 
   useEffect(() => {
     const el = view.current;
-    if (!el) return;
+    if (!el || !moving) return;
     const measure = () => {
       const cards = el.querySelectorAll("li");
-      if (cards.length <= clients.length) return;
-      const group = cards[clients.length].offsetLeft - cards[0].offsetLeft;
+      if (cards.length <= count) return;
+      const group = cards[count].offsetLeft - cards[0].offsetLeft;
       const travelled = dims.current.group ? (pos.current - dims.current.group) / dims.current.group : 0;
       dims.current = { group, pitch: cards[1].offsetLeft - cards[0].offsetLeft };
       place(group * (1 + travelled));
@@ -73,7 +76,7 @@ export function Brands({ index, total }: { index: number; total: number }) {
       window.clearTimeout(resume.current);
       ro.disconnect();
     };
-  }, [place]);
+  }, [place, count, moving]);
 
   const glide = (target: number) => {
     gliding.current?.kill();
@@ -93,7 +96,7 @@ export function Brands({ index, total }: { index: number; total: number }) {
 
   const goTo = (segment: number) => {
     const { group, pitch } = dims.current;
-    let target = group + STARTS[segment] * pitch;
+    let target = group + starts[segment] * pitch;
     if (target <= pos.current + 1) target += group; // always glide forward
     glide(target);
   };
@@ -116,7 +119,7 @@ export function Brands({ index, total }: { index: number; total: number }) {
           label="Our clients"
           lines={["Brands we’ve", "worked with."]}
           aside={
-            <div className="flex gap-3">
+            <div className={cn("flex gap-3", !moving && "hidden")}>
               <button type="button" aria-label="Previous brands" className={arrow} onClick={() => step(-1)}>‹</button>
               <button type="button" aria-label="Next brands" className={arrow} onClick={() => step(1)}>›</button>
             </div>
@@ -147,19 +150,19 @@ export function Brands({ index, total }: { index: number; total: number }) {
         >
           <ul className="flex gap-[18px]">
             {/* Only the middle copy is announced. */}
-            {Array.from({ length: COPIES }, (_, copy) =>
-              clients.map((client) => <BrandCard key={`${copy}-${client.name}`} client={client} hidden={copy !== 1} />),
+            {Array.from({ length: moving ? COPIES : 1 }, (_, copy) =>
+              brands.map((brand) => <BrandCard key={`${copy}-${brand.id}`} brand={brand} hidden={moving && copy !== 1} />),
             )}
           </ul>
         </div>
 
-        <div role="group" aria-label="Choose which brands to show" className="mt-3 flex justify-center">
-          {STARTS.map((start, i) => (
+        <div role="group" aria-label="Choose which brands to show" className={cn("mt-3 flex justify-center", (!moving || starts.length < 2) && "hidden")}>
+          {starts.map((start, i) => (
             <button
               key={start}
               type="button"
               onClick={() => goTo(i)}
-              aria-label={`Show brands ${i + 1} of ${STARTS.length}`}
+              aria-label={`Show brands ${i + 1} of ${starts.length}`}
               aria-current={i === active}
               className="grid h-11 min-w-9 place-items-center px-1"
             >

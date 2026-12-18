@@ -3,19 +3,15 @@ import { SectionTitle } from "@/components/ui/SectionTitle";
 import { process as stages } from "@/content/home";
 import { cn } from "@/lib/cn";
 
-/** Three stages on a timeline. The nav's "About" lands here. */
-export function Process({ index, total }: { index: number; total: number }) {
+type Props = { index?: number; total?: number; /** Inside a page that already has its own gutters, with the number row hidden. */ bare?: boolean };
+
+/** Three stages on a timeline. */
+export function Process({ index = 0, total, bare }: Props) {
+  const Wrap = bare ? "div" : Container;
   return (
-    <section id="process" aria-labelledby="process-title" className="pt-(--section-y)">
-      <Container>
-        <SectionTitle
-          id="process-title"
-          index={index}
-          total={total}
-          label="How we work"
-          lines={["Plan it. Shoot it.", "Finish it."]}
-          aside={stages.sub}
-        />
+    <section id={bare ? undefined : "process"} aria-labelledby="process-title" className="pt-(--section-y)">
+      <Wrap>
+        <SectionTitle id="process-title" index={index} total={total} label="How we work" lines={["Plan it. Shoot it.", "Finish it."]} aside={stages.sub} hideTop={bare} />
         <div className="relative mt-16">
           <div aria-hidden="true" className="absolute left-7 right-0 top-[27px] h-0.5 bg-[linear-gradient(90deg,var(--c-accent),var(--c-line))] max-md:hidden" />
           <ol className="relative grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-10">
@@ -23,13 +19,7 @@ export function Process({ index, total }: { index: number; total: number }) {
               const n = String(i + 1).padStart(2, "0");
               return (
                 <li key={step.title}>
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      "grid size-[60px] place-items-center rounded-full border-2 border-accent font-display text-[18px] font-bold",
-                      i === stages.steps.length - 1 ? "bg-accent text-ink" : "bg-canvas text-accent",
-                    )}
-                  >
+                  <span aria-hidden="true" className={cn("grid size-[60px] place-items-center rounded-full border-2 border-accent font-display text-[18px] font-bold", i === stages.steps.length - 1 ? "bg-accent text-ink" : "bg-canvas text-accent")}>
                     {n}
                   </span>
                   <p className="mb-2 mt-7 text-[13px] font-medium tracking-[0.2em] text-body">STAGE {n}</p>
@@ -40,7 +30,7 @@ export function Process({ index, total }: { index: number; total: number }) {
             })}
           </ol>
         </div>
-      </Container>
+      </Wrap>
     </section>
   );
 }

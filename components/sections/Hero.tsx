@@ -6,8 +6,9 @@ import { hero } from "@/content/home";
 import { primaryCta } from "@/content/site";
 
 /** Centred hero: tag, two-line h1, paragraph, two CTAs, then the showreel frame. */
-export function Hero() {
+export function Hero({ headline, intro }: { headline: string; intro: string }) {
   const { reel } = hero;
+  const [first, ...rest] = headline.split("\n");
   return (
     <section aria-labelledby="hero-title" className="relative overflow-x-clip pt-[72px] max-md:pt-20">
       {/* Soft mint glow and the faint camera mark, partly off the right edge. */}
@@ -17,15 +18,15 @@ export function Hero() {
       <Container className="relative text-center">
         <p className="tag">{hero.tag}</p>
         <h1 id="hero-title" className="mx-auto mt-7 max-w-[1100px] font-display text-[clamp(40px,6.4vw,84px)] font-bold leading-[0.95] tracking-[-0.04em]">
-          {hero.lines[0]}
-          <span className="block text-accent">{hero.lines[1]}</span>
+          {first}
+          {rest.length > 0 && <span className="block text-accent">{rest.join(" ")}</span>}
         </h1>
-        <p className="mx-auto mt-7 max-w-[560px] text-[19px] leading-[1.6] text-body">{hero.sub}</p>
+        <p className="mx-auto mt-7 max-w-[560px] text-[19px] leading-[1.6] text-body">{intro}</p>
         <div className="mt-9 flex flex-wrap justify-center gap-3">
           <LogoButton href={primaryCta.href} variant="primary" size="xl">
             {primaryCta.label}
           </LogoButton>
-          <LogoButton href="/#work" size="xl">
+          <LogoButton href="/work" size="xl">
             See our work
           </LogoButton>
         </div>

@@ -1,5 +1,5 @@
 import { LogoMark } from "@/components/ui/Logo";
-import type { Feedback } from "@/content/feedback";
+import type { Feedback } from "@/lib/types";
 
 /** One review: quote tab, stars, the words, and who said them. */
 export function FeedbackCard({ item }: { item: Feedback }) {

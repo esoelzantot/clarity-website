@@ -6,7 +6,6 @@ import { BudgetDropdown } from "@/components/forms/BudgetDropdown";
 import { FormField } from "@/components/forms/FormField";
 import { Icon } from "@/components/ui/Icon";
 import { LogoButton } from "@/components/ui/LogoButton";
-import { site } from "@/content/site";
 import { serviceOptions, type InquiryField, type InquiryState } from "@/lib/inquiry";
 
 const idle: InquiryState = { status: "idle" };
@@ -14,7 +13,7 @@ const idle: InquiryState = { status: "idle" };
 function Step({ n, id, children }: { n: string; id?: string; children: string }) {
   return (
     <p id={id} className="mt-1.5 flex items-center gap-3 text-[12px] font-medium uppercase tracking-[0.18em] text-soft">
-      <b className="font-display text-small font-bold tracking-[0.08em] text-accent">{n}</b>
+      <b className="font-display text-[14px] font-bold tracking-[0.08em] text-accent">{n}</b>
       {children}
       <span aria-hidden="true" className="h-px flex-1 bg-line-brief" />
     </p>
@@ -24,13 +23,13 @@ function Step({ n, id, children }: { n: string; id?: string; children: string })
 const small = "inline-block rounded-full border border-line-frame px-4 py-2.5 text-small font-medium text-accent hover:border-accent";
 
 /** Shown when no mail service is configured (or it failed): the brief, ready to send by hand. */
-function ManualSend({ brief }: { brief: string }) {
+function ManualSend({ brief, email }: { brief: string; email: string }) {
   const [copy, setCopy] = useState("Copy brief");
   return (
     <div role="status" className="text-small leading-[1.6] text-soft">
-      <p>Your brief is ready. It is not sent yet: send it from your email app, or copy it and email {site.email}.</p>
+      <p>Your brief is ready. It is not sent yet: send it from your email app, or copy it and email {email}.</p>
       <p className="my-3 flex flex-wrap gap-2">
-        <a className={small} href={`mailto:${site.email}?subject=${encodeURIComponent("New project brief")}&body=${encodeURIComponent(brief)}`}>
+        <a className={small} href={`mailto:${email}?subject=${encodeURIComponent("New project brief")}&body=${encodeURIComponent(brief)}`}>
           Open email app
         </a>
         <button
@@ -54,7 +53,7 @@ function ManualSend({ brief }: { brief: string }) {
 }
 
 /** The "new project brief". Validates on the server and keeps what you typed if something is wrong. */
-export function ContactForm() {
+export function ContactForm({ email }: { email: string }) {
   const [state, action, pending] = useActionState(sendInquiry, idle);
   const values = state.status === "error" || state.status === "manual" ? state.values : undefined;
   const errors: Partial<Record<InquiryField, string>> = state.status === "error" ? (state.errors ?? {}) : {};
@@ -126,7 +125,7 @@ export function ContactForm() {
         </span>
       </div>
 
-      {state.status === "manual" && <ManualSend key={state.brief} brief={state.brief} />}
+      {state.status === "manual" && <ManualSend key={state.brief} brief={state.brief} email={email} />}
     </form>
   );
 }
