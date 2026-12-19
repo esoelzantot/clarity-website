@@ -7,6 +7,10 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "env:firebase": "node scripts/env-from-key.mjs",
+    "db:setup": "node --env-file-if-exists=.env.local scripts/db-setup.mjs",
+    "db:migrate": "node --env-file-if-exists=.env.local scripts/migrate.mjs",
+    "db:status": "node --env-file-if-exists=.env.local scripts/migrate.mjs --status",
     "seed": "node --env-file-if-exists=.env.local scripts/seed.mjs",
     "admin:create": "node --env-file-if-exists=.env.local scripts/admin-create.mjs"
   },

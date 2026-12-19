@@ -9,9 +9,20 @@ export type ItemOf = { projects: Project; services: Service; brands: Brand; feed
 type Doc<T> = Omit<T, "id">;
 
 export async function readAll<K extends CollectionName>(name: K): Promise<ItemOf[K][]> {
-  const snap = await db().collection(name).get();
-  const items = snap.docs.map((d) => ({ ...(d.data() as Doc<ItemOf[K]>), id: d.id }) as ItemOf[K]);
-  return items.sort((a, b) => a.order - b.order);
+  const snap = await db().collection(name).orderBy("order").get();
+  return snap.docs.map((d) => ({ ...(d.data() as Doc<ItemOf[K]>), id: d.id }) as ItemOf[K]);
+}
+
+/** Published items only, in order (uses the `live` + `order` composite index). */
+export async function readLive<K extends CollectionName>(name: K): Promise<ItemOf[K][]> {
+  try {
+    const snap = await db().collection(name).where("live", "==", true).orderBy("order").get();
+    return snap.docs.map((d) => ({ ...(d.data() as Doc<ItemOf[K]>), id: d.id }) as ItemOf[K]);
+  } catch (error) {
+    // 9 = FAILED_PRECONDITION: the index is still building (or not deployed yet). Filter here until it is ready.
+    if ((error as { code?: number }).code !== 9) throw error;
+    return (await readAll(name)).filter((item) => item.live);
+  }
 }
 
 export async function readOne<K extends CollectionName>(name: K, id: string): Promise<ItemOf[K] | null> {
@@ -23,12 +34,13 @@ export async function readOne<K extends CollectionName>(name: K, id: string): Pr
 export async function createItem<K extends CollectionName>(name: K, data: Omit<ItemOf[K], "id" | "order">): Promise<string> {
   const all = await readAll(name);
   const order = all.length ? Math.min(...all.map((i) => i.order)) - 1 : 0;
-  const ref = await db().collection(name).add({ ...data, order });
+  const now = new Date().toISOString();
+  const ref = await db().collection(name).add({ ...data, order, createdAt: now, updatedAt: now });
   return ref.id;
 }
 
 export async function updateItem<K extends CollectionName>(name: K, id: string, data: Partial<Omit<ItemOf[K], "id" | "order">>): Promise<void> {
-  await db().collection(name).doc(id).update(data as Record<string, unknown>);
+  await db().collection(name).doc(id).update({ ...(data as Record<string, unknown>), updatedAt: new Date().toISOString() });
 }
 
 export async function deleteItem(name: CollectionName, id: string): Promise<void> {
@@ -73,19 +85,25 @@ export async function deleteMessage(id: string): Promise<void> {
 
 /* ── Page content and settings ────────────────────────── */
 
+/** One document each, in a collection of its own (see scripts/migrations/002-split-config.mjs). */
+const configRef = (doc: "pages" | "settings") => (doc === "pages" ? db().collection("pages").doc("content") : db().collection("settings").doc("site"));
+
 export async function readConfig<T extends Record<string, string>>(doc: "pages" | "settings"): Promise<Partial<T>> {
-  const d = await db().collection("config").doc(doc).get();
+  let d = await configRef(doc).get();
+  if (!d.exists) d = await db().collection("config").doc(doc).get(); // layout before migration 002
   return (d.exists ? (d.data() as Partial<T>) : {}) ?? {};
 }
 
 export async function writeConfig(doc: "pages" | "settings", values: PageContent | Settings): Promise<void> {
-  await db().collection("config").doc(doc).set(values);
+  await configRef(doc).set(values);
 }
 
 /** True once the starter content has been written (`npm run seed`); an empty list is then a real empty list. */
 export async function isSeeded(): Promise<boolean> {
-  const d = await db().collection("config").doc("meta").get();
-  return Boolean(d.exists && d.data()?.seeded);
+  const d = await db().collection("system").doc("meta").get();
+  if (d.exists) return Boolean(d.data()?.seeded);
+  const old = await db().collection("config").doc("meta").get(); // layout before migration 002
+  return Boolean(old.exists && old.data()?.seeded);
 }
 
 export { firebaseReady };

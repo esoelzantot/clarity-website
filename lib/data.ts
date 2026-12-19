@@ -3,7 +3,7 @@ import { feedbackSeed } from "@/content/feedback";
 import { pageDefaults, settingDefaults } from "@/content/pages";
 import { projectSeed } from "@/content/projects";
 import { serviceSeed } from "@/content/services";
-import { firebaseReady, isSeeded, readAll, readConfig, type CollectionName, type ItemOf } from "@/lib/store";
+import { firebaseReady, isSeeded, readConfig, readLive, type CollectionName, type ItemOf } from "@/lib/store";
 import type { Brand, Feedback, PageContent, Project, Service, Settings } from "@/lib/types";
 
 /*
@@ -18,7 +18,7 @@ const visible = <T extends { live: boolean }>(a: T[]) => a.filter((x) => x.live)
 /** Starter content stands in until the database has been seeded. */
 async function load<K extends CollectionName>(name: K, seed: ItemOf[K][]): Promise<ItemOf[K][]> {
   if (!firebaseReady()) return seed;
-  const items = await readAll(name);
+  const items = await readLive(name);
   return items.length === 0 && !(await isSeeded()) ? seed : items;
 }
 

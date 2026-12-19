@@ -27,16 +27,15 @@ otherwise from the seed files. Saving in the dashboard refreshes the website imm
 2. Project settings > Service accounts > **Generate new private key**. Project settings > General > copy the **Web API key**.
 3. Put the values in `.env.local` (see `.env.example`; the file is git-ignored). On Vercel add the same variables under Settings > Environment Variables:
    `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`, `FIREBASE_WEB_API_KEY`.
-4. Firestore rules: deny all client access (the app only talks to Firestore from the server):
-   ```
-   rules_version = '2';
-   service cloud.firestore { match /databases/{db}/documents { match /{document=**} { allow read, write: if false; } } }
-   ```
-5. Create the first admin and load the starter content:
+4. Set up the database with one command (rules, indexes, migrations, starter content):
    ```bash
-   npm run admin:create   # asks for the email and password, sets the admin claim
-   npm run seed           # projects, services, brands, sample reviews, texts (only fills empty collections)
+   npm run db:setup       # add -- --login to deploy with your own `firebase login` instead of the service account
    ```
+   It publishes `firestore.rules` (deny all client access: the app only talks to Firestore from the server) and
+   `firestore.indexes.json`, runs `scripts/migrations/`, then `npm run seed` (only fills empty collections).
+   Indexes show "Building" in the console for a few minutes.
+5. Create the first admin: `npm run admin:create` (asks for the email and password, sets the admin claim).
+   Other commands: `npm run db:status` lists migrations, `npm run db:migrate` applies new ones.
 6. Optional: `RESEND_API_KEY` (+ `INQUIRY_TO_EMAIL`, `INQUIRY_FROM_EMAIL`) emails every new brief to the studio.
    Briefs are always saved to Messages first; the email is only a notification.
 
@@ -67,3 +66,18 @@ npm run admin:create && npm run seed -- --samples   # --samples adds the five "S
 - Sign-in: Firebase Auth email + password, admin custom claim required, `httpOnly` `SameSite=Lax` `Secure` session cookie, revocation checked.
 - Login, password reset and the contact form are rate limited (counters in Firestore). All input is validated with Zod on the server.
 - No secrets in the repo: credentials come from environment variables only.
+
+## Database structure
+
+| Collection | Holds |
+| --- | --- |
+| `projects`, `services`, `brands`, `feedback` | Managed items: `live`, `order`, `createdAt`, `updatedAt` + their own fields |
+| `messages` | Contact briefs: `status`, `read`, `notes`, `createdAt` |
+| `settings/site` | Contact details and SEO |
+| `pages/content` | Editable page texts |
+| `system/meta`, `system/schema` | Seed flag and the current schema version |
+| `_migrations` | One document per applied migration |
+| `rateLimits` | Login and contact rate-limit counters |
+
+To change the structure, add `scripts/migrations/NNN-name.mjs` (`id`, `description`, `up({ db, say })`, safe to run twice)
+and run `npm run db:migrate` **before** deploying code that needs it. Composite indexes live in `firestore.indexes.json`.
