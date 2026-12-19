@@ -6,7 +6,7 @@
     "node": "22.x"
   },
   "scripts": {
-    "postinstall": "patch-package",
+    "postinstall": "node scripts/patch-jwks-rsa.mjs",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
@@ -33,7 +33,6 @@
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "^16.5.3",
-    "patch-package": "^8.0.1",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3"
   }
