@@ -9,6 +9,7 @@ import { Stats } from "@/components/sections/Stats";
 import { Work } from "@/components/sections/Work";
 import { getBrands, getFeedback, getPageContent, getProjects, getServices, getSettings } from "@/lib/data";
 import { pageMetadata } from "@/lib/seo";
+import { siteUrl } from "@/lib/site-url";
 
 export async function generateMetadata(): Promise<Metadata> {
   const s = await getSettings();
@@ -19,7 +20,7 @@ export default async function Home() {
   const [content, settings, brands, projects, services, feedback] = await Promise.all([
     getPageContent(), getSettings(), getBrands(), getProjects(), getServices(), getFeedback(),
   ]);
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+  const baseUrl = siteUrl;
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Organization",
