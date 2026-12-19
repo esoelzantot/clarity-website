@@ -54,10 +54,24 @@
 .adm label{display:block;margin-bottom:16px;color:var(--m);font-size:12px;letter-spacing:.04em}
 .adm label>*{display:block;margin-top:6px;font-size:14px;color:var(--t)}
 .adm .search{max-width:340px;margin-bottom:16px;border-radius:99px;padding-left:20px}
-.adm dialog{margin:0 0 0 auto;height:100%;max-height:100%;width:min(460px,100%);border:0;border-left:1px solid var(--l);background:var(--s);color:var(--t);padding:0;overflow:auto}
+/* The modal: a shell that never scrolls, a striped bar and close button that stay put, and one scrolling body. */
+.adm dialog{position:fixed;margin:auto;width:min(720px,calc(100vw - 32px));min-width:0;max-width:none;height:auto;max-height:90vh;max-height:90dvh;padding:0;overflow:hidden;border:1.5px solid transparent;border-radius:44px 8px 44px 8px;background:linear-gradient(160deg,#0F342A,#08231D) padding-box,var(--g) border-box;color:var(--t);box-shadow:0 40px 100px #000a}
+.adm dialog[open]{display:flex;flex-direction:column}
 .adm dialog::backdrop{background:#000b;backdrop-filter:blur(3px)}
-.adm dialog>*{padding:28px}
-.adm dialog::before{content:"";display:block;height:10px;background:repeating-linear-gradient(135deg,var(--a) 0 12px,#03140F 12px 24px)}
+.adm dialog::before{content:"";flex:none;display:block;height:10px;background:repeating-linear-gradient(135deg,var(--a) 0 12px,#03140F 12px 24px)}
+.adm dialog>.dlg-body{flex:1 1 auto;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;padding:32px 36px;scrollbar-width:thin;scrollbar-color:#2A5A4D transparent}
+@supports selector(::-webkit-scrollbar){
+.adm dialog>.dlg-body{scrollbar-width:auto;scrollbar-color:auto}
+.adm dialog>.dlg-body::-webkit-scrollbar{width:10px}
+.adm dialog>.dlg-body::-webkit-scrollbar-track{background:transparent;margin:8px 0 34px}
+.adm dialog>.dlg-body::-webkit-scrollbar-thumb{background:#2A5A4D;border:3px solid transparent;background-clip:content-box;border-radius:99px}
+.adm dialog>.dlg-body::-webkit-scrollbar-thumb:hover{background:#3C7A68;border:3px solid transparent;background-clip:content-box}
+}
+.adm dialog .x{position:absolute;top:22px;right:22px;z-index:2;width:42px;min-height:42px;padding:0;border-radius:50%;background:#061A15;color:var(--m)}
+.adm dialog .x:hover{color:var(--a)}
+.adm dialog h2{font-size:26px;padding-right:50px}
+.adm .mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}
+.adm .mgrid .full{grid-column:1/-1}
 .adm .act{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
 .adm .danger{color:#FF9C9C;border-color:#6b3434}
 .adm #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--a);color:var(--bg);padding:11px 22px;border-radius:99px;font-weight:600;box-shadow:0 12px 30px #0008;z-index:9}
@@ -79,6 +93,7 @@
 }
 .adm .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid var(--l);border-radius:99px;background:#061A15;margin-bottom:16px}
 .adm .seg label{margin:0}
+.adm .seg label{position:relative}
 .adm .seg input{position:absolute;opacity:0}
 .adm .seg span{display:block;text-align:center;padding:9px;border-radius:99px;color:var(--m);cursor:pointer;margin:0}
 .adm .seg label:has(:checked) span{background:var(--a);color:var(--bg);font-weight:600}
@@ -97,6 +112,7 @@
 .adm .dd .pop label>*{margin:0}
 .adm .dd .pop label:hover,.adm .dd .pop label:focus-within{background:#0D3329}
 .adm .dd .pop input{position:absolute;opacity:0}
+.adm .seg input,.adm .dd .pop input{width:1px;height:1px;margin:0;padding:0;border:0;pointer-events:none}
 .adm .dd .pop label:has(:checked){background:#12463A}
 .adm .dd .ok{margin-left:auto;color:var(--a);opacity:0}
 .adm .dd :checked~.ok{opacity:1}
@@ -209,3 +225,22 @@
 
 /* Tailwind's reset flattens headings; the design uses the browser sizes. */
 .adm h2{font-size:1.5em}.adm h3{font-size:1.17em}
+
+@media(max-width:800px){
+.adm dialog{width:100%;margin:auto 0 0;max-height:94vh;max-height:94dvh;border-radius:28px 28px 0 0}
+.adm dialog>.dlg-body{padding:26px 20px}
+.adm .mgrid{grid-template-columns:minmax(0,1fr)}
+.adm .duo .num{font-size:36px}
+}
+
+/* Field hints stay small and muted (the generic label>* rule would make them body-sized). */
+.adm label>small{font-size:12px;color:var(--m);letter-spacing:0}
+
+/* Overview: Published and Hidden side by side, and the Unread messages card. */
+.adm .duo{display:flex;gap:30px;margin-top:8px}
+.adm .duo .num{display:block;font-size:44px}
+.adm .duo .dim{color:var(--m)}
+.adm .duo small{display:block;margin-top:2px}
+.adm a.ucard{display:block;color:var(--t);text-decoration:none;background:linear-gradient(150deg,#12463A,#082820 75%) padding-box,var(--g) border-box;box-shadow:0 12px 36px #7FE8C822}
+.adm a.ucard .num{color:var(--a)}
+.adm a.ucard:hover{transform:translateY(-4px)}
