@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { readAll } from "@/lib/store";
 import { countUnread } from "@/lib/store";
@@ -7,6 +8,7 @@ export const metadata: Metadata = { title: "Overview" };
 
 /** Counts of what is published, and a checklist of what still lacks a picture. */
 export default async function Overview() {
+  await requireAdmin(); // layouts are skipped on client navigations, so every page checks for itself
   const [projects, services, brands, feedback, unread] = await Promise.all([readAll("projects"), readAll("services"), readAll("brands"), readAll("feedback"), countUnread()]);
   const all = [...projects, ...brands, ...services];
   const done = all.filter((x) => x.image).length;
