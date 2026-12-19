@@ -70,6 +70,10 @@ export async function countUnread(): Promise<number> {
   return (await db().collection("messages").where("read", "==", false).count().get()).data().count;
 }
 
+export async function countMessages(): Promise<number> {
+  return (await db().collection("messages").count().get()).data().count;
+}
+
 export async function createMessage(data: Omit<Message, "id" | "status" | "read" | "notes" | "createdAt">): Promise<string> {
   const ref = await db().collection("messages").add({ ...data, createdAt: new Date().toISOString(), status: "new", read: false, notes: "" });
   return ref.id;

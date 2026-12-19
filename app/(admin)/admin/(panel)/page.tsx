@@ -2,14 +2,14 @@ import type { Metadata } from "next";
 import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { readAll } from "@/lib/store";
-import { countUnread } from "@/lib/store";
+import { countMessages, countUnread } from "@/lib/store";
 
 export const metadata: Metadata = { title: "Overview" };
 
 /** Counts of what is published, and a checklist of what still lacks a picture. */
 export default async function Overview() {
   await requireAdmin(); // layouts are skipped on client navigations, so every page checks for itself
-  const [projects, services, brands, feedback, unread] = await Promise.all([readAll("projects"), readAll("services"), readAll("brands"), readAll("feedback"), countUnread()]);
+  const [projects, services, brands, feedback, unread, totalMessages] = await Promise.all([readAll("projects"), readAll("services"), readAll("brands"), readAll("feedback"), countUnread(), countMessages()]);
   const all = [...projects, ...brands, ...services];
   const done = all.filter((x) => x.image).length;
   const pct = all.length ? Math.round((done / all.length) * 100) : 0;
@@ -37,10 +37,31 @@ export default async function Overview() {
         {cards.map(([label, list]) => (
           <div className="card" key={label}>
             <small>{label}</small>
-            <div className="num">{list.filter((x) => x.live).length}<i>/</i>{list.length}</div>
-            <small>published</small>
+            <div className="duo">
+              <div>
+                <span className="num">{list.filter((x) => x.live).length}</span>
+                <small>Published</small>
+              </div>
+              <div>
+                <span className="num dim">{list.filter((x) => !x.live).length}</span>
+                <small>Hidden</small>
+              </div>
+            </div>
           </div>
         ))}
+        <Link className="card ucard" href="/admin/messages">
+          <small>Unread messages</small>
+          <div className="duo">
+            <div>
+              <span className="num">{unread}</span>
+              <small>Unread</small>
+            </div>
+            <div>
+              <span className="num dim">{totalMessages}</span>
+              <small>Total</small>
+            </div>
+          </div>
+        </Link>
       </div>
       <div className="grid2">
         <div className="card">

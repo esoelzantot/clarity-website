@@ -8,7 +8,7 @@ export type Option = { value: string; label: string; dot?: string };
  * The dashboard's custom dropdown: a disclosure holding native radios. Arrow keys move, Enter or a click
  * picks, Esc and a click outside close it. Without JavaScript it is still a working <details>.
  */
-export function AdminSelect({ name, label, options, defaultValue, onChange }: { name: string; label: string; options: Option[]; defaultValue: string; onChange?: (value: string) => void }) {
+export function AdminSelect({ name, label, options, defaultValue, onChange, className }: { name: string; label: string; options: Option[]; defaultValue: string; onChange?: (value: string) => void; className?: string }) {
   const root = useRef<HTMLDetailsElement>(null);
   const [value, setValue] = useState(defaultValue);
   const current = options.find((o) => o.value === value) ?? options[0];
@@ -31,7 +31,7 @@ export function AdminSelect({ name, label, options, defaultValue, onChange }: { 
   }, []);
 
   return (
-    <details ref={root} className="dd">
+    <details ref={root} className={className ? `dd ${className}` : "dd"}>
       <summary>
         <span>
           <small>{label}</small>

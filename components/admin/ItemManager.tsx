@@ -26,6 +26,7 @@ function ItemForm({ collection, item, onClose }: { collection: CollectionKey; it
 
   const value = (f: FieldDef) => (item ? (def.initial ? def.initial(item, f) : String(item[f.name] ?? "")) : f.kind === "select" ? (f.options?.[0] ?? "") : "");
   const error = (name: string) => state.errors?.[name];
+  const full = (f: FieldDef) => !def.twoColumns || f.full || f.kind === "area";
 
   // Not <form action>: React would reset the fields after a failed save and the typing would be lost.
   const submit = (e: FormEvent<HTMLFormElement>) => {
@@ -51,31 +52,33 @@ function ItemForm({ collection, item, onClose }: { collection: CollectionKey; it
           {item ? "Edit" : "Add"} {def.one}
         </h2>
         <br />
-        {def.fields.map((f) =>
-          f.kind === "select" ? (
-            <AdminSelect key={f.name} name={f.name} label={f.label} defaultValue={value(f)} options={(f.options ?? []).map((o) => ({ value: o, label: o }))} />
-          ) : (
-            <label key={f.name}>
-              {f.label}
-              {f.kind === "area" ? (
-                <textarea name={f.name} rows={4} defaultValue={value(f)} aria-invalid={error(f.name) ? true : undefined} />
-              ) : (
-                <input name={f.name} type={f.kind === "link" ? "url" : "text"} inputMode={f.kind === "link" ? "url" : undefined} defaultValue={value(f)} required={f.required} aria-invalid={error(f.name) ? true : undefined} />
-              )}
-              {f.hint && !error(f.name) && <small>{f.hint}</small>}
-              {error(f.name) && <p className="field-error" role="alert">{error(f.name)}</p>}
+        <div className="mgrid">
+          {def.fields.map((f) =>
+            f.kind === "select" ? (
+              <AdminSelect key={f.name} className={full(f) ? "full" : undefined} name={f.name} label={f.label} defaultValue={value(f)} options={(f.options ?? []).map((o) => ({ value: o, label: o }))} />
+            ) : (
+              <label key={f.name} className={full(f) ? "full" : undefined}>
+                {f.label}
+                {f.kind === "area" ? (
+                  <textarea name={f.name} rows={4} defaultValue={value(f)} aria-invalid={error(f.name) ? true : undefined} />
+                ) : (
+                  <input name={f.name} type={f.kind === "link" ? "url" : "text"} inputMode={f.kind === "link" ? "url" : undefined} defaultValue={value(f)} required={f.required} aria-invalid={error(f.name) ? true : undefined} />
+                )}
+                {f.hint && !error(f.name) && <small>{f.hint}</small>}
+                {error(f.name) && <p className="field-error" role="alert">{error(f.name)}</p>}
+              </label>
+            ),
+          )}
+          <div className="seg full" role="radiogroup" aria-label="Visibility">
+            <label>
+              <input type="radio" name="live" value="0" defaultChecked={!item?.live} />
+              <span>Hidden</span>
             </label>
-          ),
-        )}
-        <div className="seg" role="radiogroup" aria-label="Visibility">
-          <label>
-            <input type="radio" name="live" value="0" defaultChecked={!item?.live} />
-            <span>Hidden</span>
-          </label>
-          <label>
-            <input type="radio" name="live" value="1" defaultChecked={Boolean(item?.live)} />
-            <span>Published</span>
-          </label>
+            <label>
+              <input type="radio" name="live" value="1" defaultChecked={Boolean(item?.live)} />
+              <span>Published</span>
+            </label>
+          </div>
         </div>
         {state.message && !state.ok && <p className="field-error" role="alert">{state.message}</p>}
         <div className="act">

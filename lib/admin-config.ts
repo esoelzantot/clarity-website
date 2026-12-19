@@ -12,12 +12,16 @@ export type FieldDef = {
   options?: readonly string[];
   required?: boolean;
   hint?: string;
+  /** In a two-column form: take the whole row. Text areas always do. */
+  full?: boolean;
 };
 
 export type CollectionDef = {
   label: string;
   one: string;
   fields: FieldDef[];
+  /** Lay the fields out in two columns (a field with `full` still takes the whole row). Default: one column. */
+  twoColumns?: boolean;
   /** One list row: title, second line and picture. */
   row: (item: AnyItem) => { title: string; sub: string; image: string };
   /** What the editor shows for an existing item's current value. */
@@ -30,15 +34,16 @@ export const collections: Record<CollectionKey, CollectionDef> = {
   projects: {
     label: "Projects",
     one: "project",
+    twoColumns: true,
     fields: [
+      { name: "category", label: "Category", kind: "select", options: categories, full: true },
       { name: "title", label: "Title", kind: "text", required: true },
-      { name: "category", label: "Category", kind: "select", options: categories },
       { name: "client", label: "Client", kind: "text" },
-      { name: "delivered", label: "Delivered", kind: "text" },
+      { name: "delivered", label: "Delivered", kind: "text", full: true },
       { name: "year", label: "Year", kind: "text", hint: "Four digits, e.g. 2026" },
-      { name: "summary", label: "Summary", kind: "area", hint: "One or two sentences shown under the title." },
       { name: "video", label: "Video link", kind: "link", hint: "A YouTube or Vimeo link, or a direct .mp4 / .webm link." },
-      { name: "image", label: "Cover image (link)", kind: "link", hint: "A full https:// link to the picture." },
+      { name: "summary", label: "Summary", kind: "area", hint: "One or two sentences shown under the title." },
+      { name: "image", label: "Cover image (link)", kind: "link", hint: "A full https:// link to the picture.", full: true },
     ],
     row: (x) => ({ title: s(x.title), sub: `${s(x.category)} · ${s(x.client)}`, image: s(x.image) }),
   },
