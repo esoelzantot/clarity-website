@@ -1,6 +1,5 @@
 import "server-only";
 import { cert, getApps, initializeApp, type App } from "firebase-admin/app";
-import { getAuth } from "firebase-admin/auth";
 import { getFirestore } from "firebase-admin/firestore";
 
 /**
@@ -27,4 +26,8 @@ function app(): App {
 }
 
 export const db = () => getFirestore(app());
-export const adminAuth = () => getAuth(app());
+/**
+ * Loaded on demand: firebase-admin/auth pulls in jwks-rsa -> jose (ES module only). Importing it at the top would
+ * make every page that reads Firestore load it too, so a problem there would take down the whole public site.
+ */
+export const adminAuth = async () => (await import("firebase-admin/auth")).getAuth(app());

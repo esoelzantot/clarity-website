@@ -37,11 +37,11 @@ async function identity(path: string, body: Record<string, unknown>): Promise<{ 
 export async function signIn(email: string, password: string, remember: boolean): Promise<boolean> {
   const { ok, json } = await identity("accounts:signInWithPassword", { email, password, returnSecureToken: true });
   if (!ok || typeof json.idToken !== "string") return false;
-  const decoded = await adminAuth().verifyIdToken(json.idToken).catch(() => null);
+  const decoded = await (await adminAuth()).verifyIdToken(json.idToken).catch(() => null);
   if (!decoded || decoded.admin !== true) return false;
 
   const expiresIn = remember ? 14 * DAY : DAY / 2; // Firebase allows 5 minutes to 14 days
-  const session = await adminAuth().createSessionCookie(json.idToken, { expiresIn });
+  const session = await (await adminAuth()).createSessionCookie(json.idToken, { expiresIn });
   (await cookies()).set(COOKIE, session, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
@@ -67,7 +67,7 @@ export const getAdmin = cache(async (): Promise<Admin | null> => {
   const session = (await cookies()).get(COOKIE)?.value;
   if (!session) return null;
   try {
-    const decoded = await adminAuth().verifySessionCookie(session, true);
+    const decoded = await (await adminAuth()).verifySessionCookie(session, true);
     return decoded.admin === true && decoded.email ? { uid: decoded.uid, email: decoded.email } : null;
   } catch {
     return null;
