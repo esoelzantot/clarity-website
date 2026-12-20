@@ -3,15 +3,15 @@ import { SectionTitle } from "@/components/ui/SectionTitle";
 import { process as stages } from "@/content/home";
 import { cn } from "@/lib/cn";
 
-type Props = { index?: number; total?: number; /** Inside a page that already has its own gutters, with the number row hidden. */ bare?: boolean };
+type Props = { lines: readonly [string, string]; index?: number; total?: number; /** Inside a page that already has its own gutters, with the number row hidden. */ bare?: boolean };
 
 /** Three stages on a timeline. */
-export function Process({ index = 0, total, bare }: Props) {
+export function Process({ lines, index = 0, total, bare }: Props) {
   const Wrap = bare ? "div" : Container;
   return (
     <section id={bare ? undefined : "process"} aria-labelledby="process-title" className="pt-(--section-y)">
       <Wrap>
-        <SectionTitle id="process-title" index={index} total={total} label="How we work" lines={["Plan it. Shoot it.", "Finish it."]} aside={stages.sub} hideTop={bare} />
+        <SectionTitle id="process-title" index={index} total={total} label="How we work" lines={lines} aside={stages.sub} hideTop={bare} />
         <div className="relative mt-16">
           <div aria-hidden="true" className="absolute left-7 right-0 top-[27px] h-0.5 bg-[linear-gradient(90deg,var(--c-accent),var(--c-line))] max-md:hidden" />
           <ol className="relative grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-10">

@@ -10,7 +10,7 @@ import type { Service } from "@/lib/types";
 const serviceIcon = (title: string): IconName => (/photo/i.test(title) ? "camera" : /video/i.test(title) ? "video" : "sliders");
 
 /** Three service cards and a full-width mint "not sure" card. Each one leads to the brief form. */
-export function Services({ index, total, items }: { index: number; total: number; items: Service[] }) {
+export function Services({ index, total, items, eyebrow, lines, intro }: { index: number; total: number; items: Service[]; eyebrow: string; lines: readonly [string, string]; intro: string }) {
   return (
     <section id="services" aria-labelledby="services-title" className="pt-(--section-y)">
       <Container>
@@ -18,9 +18,9 @@ export function Services({ index, total, items }: { index: number; total: number
           id="services-title"
           index={index}
           total={total}
-          label="What we make"
-          lines={["Everything you need", "to tell the story."]}
-          aside={copy.sub}
+          label={eyebrow}
+          lines={lines}
+          aside={intro}
         />
         <ul className="mt-14 grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-5">
           {items.map((item, i) => (

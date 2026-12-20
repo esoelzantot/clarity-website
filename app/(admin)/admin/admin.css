@@ -20,7 +20,7 @@
 .adm .live-link{margin-top:auto;display:flex;align-items:center;gap:12px;padding:14px;border-radius:20px;background:var(--s2);border:1px solid var(--l)}
 .adm .live-link b{display:block}
 .adm .dot{width:8px;height:8px;border-radius:50%;background:var(--a);box-shadow:0 0 0 4px #7FE8C833}
-.adm main{padding:28px 36px 48px;max-width:1280px;width:100%}
+.adm main{padding:28px 36px 48px;max-width:none;width:100%}
 .adm .top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:26px}
 .adm .top h1{font-size:clamp(28px,4vw,40px);letter-spacing:-.01em}
 .adm .top h1 em{font-style:normal;-webkit-text-stroke:1.2px var(--a);color:transparent}
@@ -254,3 +254,21 @@
 .adm a.bt.wa svg{width:18px;height:18px}
 .adm .tip{display:inline-flex;cursor:not-allowed}
 .adm .tip button:disabled{cursor:not-allowed}
+
+/* Page content: one card per page, opening to every section. */
+.adm .accs{display:grid;gap:14px;width:100%}
+.adm .acc{border:1.5px solid transparent;border-radius:32px 6px 32px 6px;background:linear-gradient(150deg,#0C2C24,#061A15 70%) padding-box,var(--g) border-box}
+.adm .acc summary{display:flex;align-items:center;gap:16px;min-height:78px;padding:0 24px;cursor:pointer;list-style:none}
+.adm .acc summary::-webkit-details-marker{display:none}
+.adm .acc summary:focus-visible{outline:2px solid var(--a);outline-offset:-4px;border-radius:32px 6px 32px 6px}
+.adm .ai{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:#0F5C5A;color:var(--t)}
+.adm .at{flex:1}
+.adm .at b{display:block;font:700 20px var(--font-space-grotesk),sans-serif}
+.adm .acc summary em{width:9px;height:9px;border:solid var(--a);border-width:0 2px 2px 0;transform:rotate(45deg);margin-top:-4px;transition:transform .25s}
+.adm .acc[open] summary em{transform:rotate(225deg);margin-top:4px}
+.adm .acc form{padding:4px 24px 28px;border-top:1px solid var(--l)}
+.adm fieldset{border:0;margin:22px 0 0;padding:0;min-width:0}
+.adm legend{display:flex;align-items:center;gap:12px;width:100%;margin-bottom:16px;padding:0;color:var(--a);font:600 12px var(--font-inter),sans-serif;letter-spacing:.16em;text-transform:uppercase}
+.adm legend::after{content:"";flex:1;height:1px;background:var(--l)}
+.adm .acc .mgrid{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.adm .acc .mgrid .full{grid-column:1/-1}

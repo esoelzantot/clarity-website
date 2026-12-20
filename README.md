@@ -74,10 +74,19 @@ npm run admin:create && npm run seed -- --samples   # --samples adds the five "S
 | `projects`, `services`, `brands`, `feedback` | Managed items: `live`, `order`, `createdAt`, `updatedAt` + their own fields |
 | `messages` | Contact briefs: `status`, `read`, `notes`, `createdAt` |
 | `settings/site` | Contact details and SEO |
-| `pages/content` | Editable page texts |
+| `pages/content` | Page texts changed in the dashboard (only what differs from the default; keys like `home.hero.headlineLine1`) |
 | `system/meta`, `system/schema` | Seed flag and the current schema version |
 | `_migrations` | One document per applied migration |
 | `rateLimits` | Login and contact rate-limit counters |
 
 To change the structure, add `scripts/migrations/NNN-name.mjs` (`id`, `description`, `up({ db, say })`, safe to run twice)
 and run `npm run db:migrate` **before** deploying code that needs it. Composite indexes live in `firestore.indexes.json`.
+
+## Page content and tests
+
+- Every editable text is declared in `content/page-content.ts` (page, section, key, default). The dashboard (Page content)
+  saves only what differs from the default; an empty field shows the default again. To make a new text editable, add it
+  there and read it with `getPageContent()` in the page.
+- Replying to a message: the wording lives in `lib/reply-templates.ts`; Gmail opens on desktop and `mailto:` on touch devices.
+  WhatsApp uses `normalizePhone` (`lib/phone.ts`) with the default country code from Settings.
+- `npm test` runs the unit tests (`lib/*.test.mjs`) with Node's built-in runner (Node 22.18 or newer).

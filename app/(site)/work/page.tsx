@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { CtaSection } from "@/components/sections/CtaSection";
 import { Container } from "@/components/ui/Container";
-import { pageHeroes } from "@/content/page-heroes";
 import { PageHero } from "@/components/ui/PageHero";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 import { ProjectBrowser } from "@/components/work/ProjectBrowser";
-import { getProjects } from "@/lib/data";
+import { getPageContent, getProjects } from "@/lib/data";
+import { heroFor, titleLines } from "@/lib/page-text";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
@@ -15,13 +15,13 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default async function WorkPage() {
-  const projects = await getProjects();
+  const [projects, content] = await Promise.all([getProjects(), getPageContent()]);
   return (
     <>
       <Container>
-        <PageHero content={pageHeroes.work} />
+        <PageHero content={heroFor(content, "work")} />
         <div id="all-projects" className="scroll-mt-[100px]">
-          <SectionTitle index="Work" label="All projects" lines={["All our", "projects."]} aside="Filter by the kind of work you need." />
+          <SectionTitle index="Work" label={content["work.projectsSection.eyebrow"]} lines={titleLines(content, "work.projectsSection.titleLine1", "work.projectsSection.titleLine2")} aside={content["work.projectsSection.intro"]} />
         </div>
         <ProjectBrowser projects={projects} />
       </Container>

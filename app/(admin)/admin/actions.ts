@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 import { assertAdmin, sendPasswordReset, signIn, signOut } from "@/lib/auth";
 import { firebaseReady } from "@/lib/firebase/admin";
 import { allow, clientIp } from "@/lib/rate-limit";
-import { collectionSchemas, loginSchema, messagePatchSchema, pagesSchema, settingsSchema } from "@/lib/schemas";
+import { contentDefaults, contentPages } from "@/content/page-content";
+import { collectionSchemas, loginSchema, messagePatchSchema, pageContentSchema, settingsSchema } from "@/lib/schemas";
 import * as store from "@/lib/store";
 import type { CollectionName } from "@/lib/store";
 import type { Message } from "@/lib/types";
@@ -137,10 +138,33 @@ export async function deleteMessageAction(id: string): Promise<ActionResult> {
 
 export async function saveContentAction(kind: string, _prev: ActionResult, formData: FormData): Promise<ActionResult> {
   await assertAdmin();
-  if (kind !== "pages" && kind !== "settings") return failed("Unknown form.");
-  const parsed = (kind === "pages" ? pagesSchema : settingsSchema).safeParse(Object.fromEntries(formData));
+  if (kind !== "settings") return failed("Unknown form.");
+  const parsed = settingsSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return fieldErrors(parsed.error.issues);
   await store.writeConfig(kind, parsed.data);
   refresh();
   return done("Saved");
+}
+
+/** Saves every text of one page. Empty fields go back to their default. */
+export async function savePageContentAction(pageId: string, _prev: ActionResult, formData: FormData): Promise<ActionResult> {
+  await assertAdmin();
+  const page = contentPages.find((p) => p.id === pageId);
+  if (!page) return failed("Unknown page.");
+  const parsed = pageContentSchema(page.id).safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return fieldErrors(parsed.error.issues);
+  // Only what differs from the default is stored; an empty or unchanged field goes back to following the default.
+  const changed = Object.fromEntries(Object.entries(parsed.data).map(([key, value]) => [key, value === contentDefaults[key] ? "" : value]));
+  await store.writePageValues(changed);
+  refresh();
+  return done(`${page.name} saved`);
+}
+
+export async function resetPageContentAction(pageId: string): Promise<ActionResult> {
+  await assertAdmin();
+  const page = contentPages.find((p) => p.id === pageId);
+  if (!page) return failed("Unknown page.");
+  await store.resetPageValues(page.sections.flatMap((s) => s.fields.map((f) => f.key)));
+  refresh();
+  return done(`${page.name} reset to defaults`);
 }
