@@ -3,7 +3,7 @@
 import { useEffect, useState, useTransition } from "react";
 import { deleteMessageAction, updateMessageAction } from "@/app/(admin)/admin/actions";
 import { AdminSelect } from "@/components/admin/AdminSelect";
-import { Drawer } from "@/components/admin/Drawer";
+import { Modal } from "@/components/admin/Modal";
 import { useToast } from "@/components/admin/Toast";
 import { statuses, type Message, type MessageStatus } from "@/lib/types";
 
@@ -40,31 +40,12 @@ function Detail({ message, onClose }: { message: Message; onClose: () => void })
   );
 
   return (
-    <Drawer label="Message" onClose={onClose}>
-      <div>
-        <h2>{message.name}</h2>
-        <p>
-          <small suppressHydrationWarning>Received {new Date(message.createdAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}</small>
-        </p>
-        <br />
-        <AdminSelect name="status" label="Status" defaultValue={message.status} options={statuses.map((s) => ({ value: s.id, label: s.label, dot: dot[s.id] }))} onChange={(v) => patch({ status: v as MessageStatus }, `Status: ${label(v as MessageStatus)}`)} />
-        <div className="info-grid">
-          {field("Email", <a href={`mailto:${message.email}`}>{message.email}</a>)}
-          {field("Phone", message.phone && <a href={`tel:${message.phone}`}>{message.phone}</a>)}
-          {field("Company", message.company)}
-          {field("Budget", message.budget)}
-        </div>
-        <small>What they need</small>
-        <div className="chips" style={{ margin: "6px 0 16px" }}>
-          {message.services.length ? message.services.map((n) => <span key={n} className="badge live">{need(n)}</span>) : <span className="badge">Not given</span>}
-        </div>
-        <small>Message</small>
-        <p className="msgtext">{message.message}</p>
-        <label>
-          Internal notes
-          <textarea rows={3} placeholder="Only you can see this" defaultValue={message.notes} maxLength={4000} onBlur={(e) => e.target.value !== message.notes && patch({ notes: e.target.value }, "Note saved")} />
-        </label>
-        <div className="act">
+    <Modal
+      title={message.name}
+      subtitle={<small suppressHydrationWarning>Received {new Date(message.createdAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}</small>}
+      onClose={onClose}
+      footer={
+        <>
           <a className="p bt" href={`mailto:${message.email}?subject=${encodeURIComponent("Your project brief — Clarity Media Production")}`}>Reply by email</a>
           <button
             onClick={async () => {
@@ -92,9 +73,27 @@ function Detail({ message, onClose }: { message: Message; onClose: () => void })
             {sure ? "Click again to delete" : "Delete"}
           </button>
           <button onClick={onClose}>Close</button>
+        </>
+      }
+    >
+        <AdminSelect name="status" label="Status" defaultValue={message.status} options={statuses.map((s) => ({ value: s.id, label: s.label, dot: dot[s.id] }))} onChange={(v) => patch({ status: v as MessageStatus }, `Status: ${label(v as MessageStatus)}`)} />
+        <div className="info-grid">
+          {field("Email", <a href={`mailto:${message.email}`}>{message.email}</a>)}
+          {field("Phone", message.phone && <a href={`tel:${message.phone}`}>{message.phone}</a>)}
+          {field("Company", message.company)}
+          {field("Budget", message.budget)}
         </div>
-      </div>
-    </Drawer>
+        <small>What they need</small>
+        <div className="chips" style={{ margin: "6px 0 16px" }}>
+          {message.services.length ? message.services.map((n) => <span key={n} className="badge live">{need(n)}</span>) : <span className="badge">Not given</span>}
+        </div>
+        <small>Message</small>
+        <p className="msgtext">{message.message}</p>
+        <label>
+          Internal notes
+          <textarea rows={3} placeholder="Only you can see this" defaultValue={message.notes} maxLength={4000} onBlur={(e) => e.target.value !== message.notes && patch({ notes: e.target.value }, "Note saved")} />
+        </label>
+    </Modal>
   );
 }
 

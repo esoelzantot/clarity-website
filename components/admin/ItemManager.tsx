@@ -3,7 +3,7 @@
 import { startTransition, useActionState, useEffect, useState, useTransition, type FormEvent } from "react";
 import { deleteItemAction, moveItemAction, saveItemAction, type ActionResult } from "@/app/(admin)/admin/actions";
 import { AdminSelect } from "@/components/admin/AdminSelect";
-import { Drawer } from "@/components/admin/Drawer";
+import { Modal } from "@/components/admin/Modal";
 import { useToast } from "@/components/admin/Toast";
 import { RemoteImage } from "@/components/ui/RemoteImage";
 import { collections, type AnyItem, type CollectionKey, type FieldDef } from "@/lib/admin-config";
@@ -46,12 +46,22 @@ function ItemForm({ collection, item, onClose }: { collection: CollectionKey; it
   };
 
   return (
-    <Drawer label="Editor" onClose={onClose}>
-      <form onSubmit={submit}>
-        <h2>
-          {item ? "Edit" : "Add"} {def.one}
-        </h2>
-        <br />
+    <Modal
+      title={`${item ? "Edit" : "Add"} ${def.one}`}
+      onClose={onClose}
+      onSubmit={submit}
+      footer={
+        <>
+          <button className="p" disabled={pending}>{pending ? "Saving…" : "Save"}</button>
+          <button type="button" onClick={(e) => e.currentTarget.closest("dialog")?.close()}>Cancel</button>
+          {item && (
+            <button type="button" className="danger" onClick={remove} disabled={removing}>
+              {sure ? "Click again to delete" : "Delete"}
+            </button>
+          )}
+        </>
+      }
+    >
         <div className="mgrid">
           {def.fields.map((f) =>
             f.kind === "select" ? (
@@ -81,17 +91,7 @@ function ItemForm({ collection, item, onClose }: { collection: CollectionKey; it
           </div>
         </div>
         {state.message && !state.ok && <p className="field-error" role="alert">{state.message}</p>}
-        <div className="act">
-          <button className="p" disabled={pending}>{pending ? "Saving…" : "Save"}</button>
-          <button type="button" onClick={onClose}>Cancel</button>
-          {item && (
-            <button type="button" className="danger" onClick={remove} disabled={removing}>
-              {sure ? "Click again to delete" : "Delete"}
-            </button>
-          )}
-        </div>
-      </form>
-    </Drawer>
+    </Modal>
   );
 }
 
