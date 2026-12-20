@@ -65,6 +65,7 @@ export const settingsSchema = z.object({
   instagram: link("Instagram").refine((v) => v === "" || /^https:\/\/(www\.)?instagram\.com\//.test(v), "Use an instagram.com link."),
   siteTitle: required(80, "Site title"),
   metaDescription: text(300, "Meta description"),
+  defaultCountryCode: z.string().trim().regex(/^\d{1,3}$/, "Use 1 to 3 digits, e.g. 20."),
 });
 
 export const pagesSchema = z.object({

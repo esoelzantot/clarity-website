@@ -5,6 +5,8 @@ import { useEffect, useRef, type FormEventHandler, type ReactNode } from "react"
 type Props = {
   /** Accessible name and the heading in the fixed header. */
   title: string;
+  /** Text direction of the heading, for names typed in Arabic. */
+  titleDir?: "auto" | "ltr" | "rtl";
   subtitle?: ReactNode;
   onClose: () => void;
   /** Action buttons in the fixed footer. */
@@ -19,7 +21,7 @@ type Props = {
  * Esc and a click on the backdrop close it, and the page behind does not scroll.
  * Fixed header (title), scrolling body, fixed footer (actions). Only the body scrolls.
  */
-export function Modal({ title, subtitle, onClose, footer, onSubmit, children }: Props) {
+export function Modal({ title, titleDir, subtitle, onClose, footer, onSubmit, children }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const dialog = ref.current;
@@ -38,7 +40,7 @@ export function Modal({ title, subtitle, onClose, footer, onSubmit, children }: 
   const parts = (
     <>
       <div className="mhead">
-        <h2>{title}</h2>
+        <h2 dir={titleDir}>{title}</h2>
         {subtitle && <p>{subtitle}</p>}
       </div>
       <div className="mbody">{children}</div>

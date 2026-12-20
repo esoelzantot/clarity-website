@@ -247,3 +247,10 @@
 .adm button.ucard{display:block;width:100%;min-height:0;padding:22px;text-align:left;border-radius:40px 6px 40px 6px;color:var(--t);background:linear-gradient(150deg,#12463A,#082820 75%) padding-box,var(--g) border-box;box-shadow:0 12px 36px #7FE8C822}
 .adm button.ucard .num{color:var(--a)}
 .adm button.ucard:hover{transform:translateY(-4px)}
+
+/* Reply buttons. A disabled WhatsApp button sits in a span so the reason shows as a tooltip. */
+.adm a.bt.wa{gap:8px;border-color:var(--a);color:var(--a);font-weight:600}
+.adm a.bt.wa:hover{background:#12463A}
+.adm a.bt.wa svg{width:18px;height:18px}
+.adm .tip{display:inline-flex;cursor:not-allowed}
+.adm .tip button:disabled{cursor:not-allowed}
