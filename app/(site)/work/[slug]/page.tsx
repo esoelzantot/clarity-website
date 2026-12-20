@@ -9,7 +9,8 @@ import { ProjectMedia } from "@/components/work/ProjectMedia";
 import { StoryCards } from "@/components/work/StoryCards";
 import type { PageHeroContent } from "@/content/page-heroes";
 import { projectStory } from "@/content/stories";
-import { getProject, getProjects } from "@/lib/data";
+import { getPageContent, getProject, getProjects } from "@/lib/data";
+import { titleLines } from "@/lib/page-text";
 import { pageMetadata } from "@/lib/seo";
 
 type Params = { slug: string };
@@ -27,7 +28,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
 
 export default async function ProjectPage({ params }: { params: Promise<Params> }) {
   const { slug } = await params;
-  const [project, all] = await Promise.all([getProject(slug), getProjects()]);
+  const [project, all, content] = await Promise.all([getProject(slug), getProjects(), getPageContent()]);
   if (!project) notFound();
 
   const at = all.findIndex((p) => p.id === project.id);
@@ -45,7 +46,7 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
     name: project.title,
     icon: "play",
     lines: words.length > 1 ? [words.slice(0, -1).join(" "), words[words.length - 1]] : [project.title, ""],
-    sub: project.summary,
+    sub: project.summary || content["project.hero.fallbackSubtitle"],
     tags: [],
   };
 
@@ -65,13 +66,13 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
           ))}
         </dl>
 
-        <SectionTitle className="mt-[100px]" index="01" label="The story" lines={["Behind", "the project."]} />
-        <StoryCards items={projectStory} />
+        <SectionTitle className="mt-[100px]" index="01" label={content["project.storySection.eyebrow"]} lines={titleLines(content, "project.storySection.titleLine1", "project.storySection.titleLine2")} />
+        <StoryCards items={projectStory.map((s, i) => ({ ...s, title: content[`project.storySection.card${i + 1}Title`], text: content[`project.storySection.card${i + 1}Text`] }))} />
 
         <nav aria-label="More projects" className="mt-20 grid grid-cols-2 gap-5 max-md:grid-cols-1">
           {[
-            { p: previous, label: "← Previous project", align: "" },
-            { p: next, label: "Next project →", align: "text-right" },
+            { p: previous, label: `← ${content["project.navigation.previousLabel"]}`, align: "" },
+            { p: next, label: `${content["project.navigation.nextLabel"]} →`, align: "text-right" },
           ].map(({ p, label, align }) => (
             <Link key={label} href={`/work/${p.slug}`} className={`block rounded-[24px] border border-line-frame p-6 font-display text-[20px] font-bold transition-colors duration-(--dur-fast) hover:border-accent ${align}`}>
               <small className="mb-2 block font-body text-[12px] font-medium text-accent">{label}</small>

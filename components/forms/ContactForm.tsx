@@ -53,7 +53,7 @@ function ManualSend({ brief, email }: { brief: string; email: string }) {
 }
 
 /** The "new project brief". Validates on the server and keeps what you typed if something is wrong. */
-export function ContactForm({ email }: { email: string }) {
+export function ContactForm({ email, submitLabel = "Send brief" }: { email: string; submitLabel?: string }) {
   const [state, action, pending] = useActionState(sendInquiry, idle);
   const values = state.status === "error" || state.status === "manual" ? state.values : undefined;
   const errors: Partial<Record<InquiryField, string>> = state.status === "error" ? (state.errors ?? {}) : {};
@@ -118,7 +118,7 @@ export function ContactForm({ email }: { email: string }) {
 
       <div className="mt-1 flex flex-wrap items-center justify-between gap-5">
         <LogoButton type="submit" variant="primary" disabled={pending}>
-          {pending ? "Sending…" : "Send brief"}
+          {pending ? "Sending…" : submitLabel}
         </LogoButton>
         <span className="text-[13px] text-soft">
           <b className="text-accent">*</b> Required fields

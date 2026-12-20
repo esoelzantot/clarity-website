@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useState, useSyncExternalStore, useTransition } from "react";
 import { deleteMessageAction, updateMessageAction } from "@/app/(admin)/admin/actions";
 import { AdminSelect } from "@/components/admin/AdminSelect";
-import { Drawer } from "@/components/admin/Drawer";
+import { Modal } from "@/components/admin/Modal";
 import { useToast } from "@/components/admin/Toast";
+import { normalizePhone } from "@/lib/phone";
+import { gmailComposeUrl, mailtoUrl, whatsappUrl } from "@/lib/reply";
 import { statuses, type Message, type MessageStatus } from "@/lib/types";
 
 const dot: Record<MessageStatus, string> = { new: "s-new", progress: "s-prog", quoted: "s-quote", won: "s-won", closed: "s-closed" };
@@ -16,11 +18,31 @@ const ago = (iso: string) => {
   return days < 1 ? "Today" : days === 1 ? "Yesterday" : `${days} days ago`;
 };
 
-function Detail({ message, onClose }: { message: Message; onClose: () => void }) {
+/** True on touch devices, where the phone's mail app should handle "Reply by email" instead of Gmail's web composer. */
+const subscribeTouch = (notify: () => void) => {
+  const query = window.matchMedia("(pointer: coarse)");
+  query.addEventListener("change", notify);
+  return () => query.removeEventListener("change", notify);
+};
+const useTouchDevice = () => useSyncExternalStore(subscribeTouch, () => window.matchMedia("(pointer: coarse)").matches, () => false);
+
+function WhatsAppIcon() {
+  return (
+    <svg className="i" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 20l1.3-4.2A8 8 0 1 1 8.4 19z" />
+      <path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8c-.8-.4-1.6-1.2-2-2l.8-1-1-2z" />
+    </svg>
+  );
+}
+
+function Detail({ message, countryCode, onClose }: { message: Message; countryCode: string; onClose: () => void }) {
   const toast = useToast();
   const [, start] = useTransition();
   const [sure, setSure] = useState(false);
   const [copy, setCopy] = useState("Copy email");
+  const touch = useTouchDevice();
+  const phone = normalizePhone(message.phone, countryCode);
+  const noWhatsApp = message.phone.trim() ? "This phone number does not look valid, so WhatsApp cannot be opened." : "This message has no phone number.";
   const patch = (p: Parameters<typeof updateMessageAction>[1], note?: string) =>
     start(async () => {
       const r = await updateMessageAction(message.id, p);
@@ -40,32 +62,29 @@ function Detail({ message, onClose }: { message: Message; onClose: () => void })
   );
 
   return (
-    <Drawer label="Message" onClose={onClose}>
-      <div>
-        <h2>{message.name}</h2>
-        <p>
-          <small suppressHydrationWarning>Received {new Date(message.createdAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}</small>
-        </p>
-        <br />
-        <AdminSelect name="status" label="Status" defaultValue={message.status} options={statuses.map((s) => ({ value: s.id, label: s.label, dot: dot[s.id] }))} onChange={(v) => patch({ status: v as MessageStatus }, `Status: ${label(v as MessageStatus)}`)} />
-        <div className="info-grid">
-          {field("Email", <a href={`mailto:${message.email}`}>{message.email}</a>)}
-          {field("Phone", message.phone && <a href={`tel:${message.phone}`}>{message.phone}</a>)}
-          {field("Company", message.company)}
-          {field("Budget", message.budget)}
-        </div>
-        <small>What they need</small>
-        <div className="chips" style={{ margin: "6px 0 16px" }}>
-          {message.services.length ? message.services.map((n) => <span key={n} className="badge live">{need(n)}</span>) : <span className="badge">Not given</span>}
-        </div>
-        <small>Message</small>
-        <p className="msgtext">{message.message}</p>
-        <label>
-          Internal notes
-          <textarea rows={3} placeholder="Only you can see this" defaultValue={message.notes} maxLength={4000} onBlur={(e) => e.target.value !== message.notes && patch({ notes: e.target.value }, "Note saved")} />
-        </label>
-        <div className="act">
-          <a className="p bt" href={`mailto:${message.email}?subject=${encodeURIComponent("Your project brief — Clarity Media Production")}`}>Reply by email</a>
+    <Modal
+      title={message.name}
+      titleDir="auto"
+      subtitle={<small suppressHydrationWarning>Received {new Date(message.createdAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}</small>}
+      onClose={onClose}
+      footer={
+        <>
+          {touch ? (
+            <a className="p bt" href={mailtoUrl(message.email, message.name)}>Reply by email</a>
+          ) : (
+            <a className="p bt" href={gmailComposeUrl(message.email, message.name)} target="_blank" rel="noopener noreferrer">Reply by email</a>
+          )}
+          {phone ? (
+            <a className="wa bt" href={whatsappUrl(phone, message.name)} target="_blank" rel="noopener noreferrer">
+              <WhatsAppIcon />
+              Reply by WhatsApp
+            </a>
+          ) : (
+            <span className="tip" title={noWhatsApp}>
+              <button type="button" disabled aria-disabled="true">Reply by WhatsApp</button>
+              <span className="sr">{noWhatsApp}</span>
+            </span>
+          )}
           <button
             onClick={async () => {
               try {
@@ -92,14 +111,32 @@ function Detail({ message, onClose }: { message: Message; onClose: () => void })
             {sure ? "Click again to delete" : "Delete"}
           </button>
           <button onClick={onClose}>Close</button>
+        </>
+      }
+    >
+        <AdminSelect name="status" label="Status" defaultValue={message.status} options={statuses.map((s) => ({ value: s.id, label: s.label, dot: dot[s.id] }))} onChange={(v) => patch({ status: v as MessageStatus }, `Status: ${label(v as MessageStatus)}`)} />
+        <div className="info-grid">
+          {field("Email", <a href={`mailto:${message.email}`}>{message.email}</a>)}
+          {field("Phone", message.phone && (phone ? <a href={`tel:+${phone}`}>{message.phone}</a> : message.phone))}
+          {field("Company", message.company)}
+          {field("Budget", message.budget)}
         </div>
-      </div>
-    </Drawer>
+        <small>What they need</small>
+        <div className="chips" style={{ margin: "6px 0 16px" }}>
+          {message.services.length ? message.services.map((n) => <span key={n} className="badge live">{need(n)}</span>) : <span className="badge">Not given</span>}
+        </div>
+        <small>Message</small>
+        <p className="msgtext" dir="auto">{message.message}</p>
+        <label>
+          Internal notes
+          <textarea rows={3} dir="auto" placeholder="Only you can see this" defaultValue={message.notes} maxLength={4000} onBlur={(e) => e.target.value !== message.notes && patch({ notes: e.target.value }, "Note saved")} />
+        </label>
+    </Modal>
   );
 }
 
 /** Messages from the contact form: counts, status bar, filters, search, list and the detail drawer. */
-export function MessagesManager({ messages }: { messages: Message[] }) {
+export function MessagesManager({ messages, countryCode }: { messages: Message[]; countryCode: string }) {
   const [filter, setFilter] = useState<"all" | MessageStatus>("all");
   const [q, setQ] = useState("");
   const [openId, setOpenId] = useState<string | null>(null);
@@ -151,8 +188,8 @@ export function MessagesManager({ messages }: { messages: Message[] }) {
           <button key={m.id} className={`row mrow ${m.read ? "" : "unread"}`} onClick={() => setOpenId(m.id)}>
             <div className="th">{m.name.replace("Sample: ", "").charAt(0)}</div>
             <div className="info">
-              <b>{m.name}</b>
-              <small>{m.company || m.email} · {m.message}</small>
+              <b dir="auto">{m.name}</b>
+              <small dir="auto">{m.company || m.email} · {m.message}</small>
             </div>
             <span className="chips">{m.services.map((n) => <span key={n} className="badge">{need(n)}</span>)}</span>
             <span className="when" suppressHydrationWarning>{ago(m.createdAt)}</span>
@@ -161,7 +198,7 @@ export function MessagesManager({ messages }: { messages: Message[] }) {
         ))}
         {rows.length === 0 && <div className="row">{messages.length ? "No messages match." : "No messages yet. Briefs sent from the contact page appear here."}</div>}
       </div>
-      {open && <Detail key={open.id} message={open} onClose={() => setOpenId(null)} />}
+      {open && <Detail key={open.id} message={open} countryCode={countryCode} onClose={() => setOpenId(null)} />}
     </>
   );
 }

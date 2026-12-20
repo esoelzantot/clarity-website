@@ -14,42 +14,13 @@ export type PageHeroContent = {
   secondary?: HeroAction;
 };
 
-/** Copy for the top of each inner page, from the design. */
-export const pageHeroes = {
-  work: {
-    name: "Work",
-    icon: "work",
-    lines: ["Every frame,", "every story."],
-    sub: "Films, photography and campaigns we have planned, shot and finished.",
-    tags: ["Videography", "Photography", "Commercial", "Events"],
-    primary: { label: "Start a project", href: "/contact" },
-    secondary: { label: "Browse projects", scrollTo: "all-projects" },
-  },
-  services: {
-    name: "Services",
-    icon: "services",
-    lines: ["Everything you need", "to tell the story."],
-    sub: "From the first idea to the final delivery, planned, shot and finished under one roof.",
-    tags: ["Photography", "Videography", "Editing & post", "Commercial content"],
-    primary: { label: "Start a project", href: "/contact" },
-    secondary: { label: "Browse services", scrollTo: "all-services" },
-  },
-  about: {
-    name: "About",
-    icon: "about",
-    lines: ["Built on clarity,", "made with intention."],
-    sub: "A photography and video production studio. Images and films made with craft and a cinematic eye.",
-    tags: ["Plan it", "Shoot it", "Finish it"],
-    primary: { label: "Start a project", href: "/contact" },
-    secondary: { label: "See our work", href: "/work" },
-  },
-  contact: {
-    name: "Contact",
-    icon: "contact",
-    lines: ["Let’s talk", "about your story."],
-    sub: "Share a few details and we’ll reply with how we’d shoot it. Prefer email? Write to us directly.",
-    tags: ["Email", "Project brief"],
-    primary: { label: "Email us" },
-    secondary: { label: "Fill the brief", scrollTo: "brief" },
-  },
-} satisfies Record<string, PageHeroContent>;
+/**
+ * The parts of each inner page's top that the dashboard does not edit: its name, icon and where the buttons go.
+ * The words come from the dashboard (content/page-content.ts), see lib/page-text.ts.
+ */
+export const heroStatics = {
+  work: { name: "Work", icon: "work", primaryHref: "/contact", secondary: { scrollTo: "all-projects" } },
+  services: { name: "Services", icon: "services", primaryHref: "/contact", secondary: { scrollTo: "all-services" } },
+  about: { name: "About", icon: "about", primaryHref: "/contact", secondary: { href: "/work" } },
+  contact: { name: "Contact", icon: "contact", primaryHref: "mailto:", secondary: { scrollTo: "brief" } },
+} as const;

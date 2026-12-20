@@ -5,7 +5,7 @@ import { SectionTitle } from "@/components/ui/SectionTitle";
 import type { Project } from "@/lib/types";
 
 /** Home: the first project large, the next two small beside it. */
-export function Work({ index, total, projects }: { index: number; total: number; projects: Project[] }) {
+export function Work({ index, total, projects, eyebrow, lines }: { index: number; total: number; projects: Project[]; eyebrow: string; lines: readonly [string, string] }) {
   const [featured, ...rest] = projects.slice(0, 3);
   if (!featured) return null;
   return (
@@ -15,7 +15,7 @@ export function Work({ index, total, projects }: { index: number; total: number;
       </Container>
       <section id="work" aria-labelledby="work-title" className="pt-(--section-y)">
         <Container>
-          <SectionTitle id="work-title" index={index} total={total} label="Selected work" lines={["A showcase of", "our recent work."]} aside={<LogoButton href="/work">View all projects</LogoButton>} />
+          <SectionTitle id="work-title" index={index} total={total} label={eyebrow} lines={lines} aside={<LogoButton href="/work">View all projects</LogoButton>} />
           <div className="mt-14 grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-6">
             <WorkFrame project={featured} index={1} total={Math.min(projects.length, 3)} variant="feature" className="md:col-span-2" />
             <div className="flex flex-col gap-6">

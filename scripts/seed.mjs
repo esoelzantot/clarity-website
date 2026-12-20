@@ -4,7 +4,7 @@
 import { getFirestore } from "firebase-admin/firestore";
 import { brandSeed } from "../content/brands.ts";
 import { feedbackSeed } from "../content/feedback.ts";
-import { pageDefaults, settingDefaults } from "../content/pages.ts";
+import { settingDefaults } from "../content/pages.ts";
 import { projectSeed } from "../content/projects.ts";
 import { sampleMessages } from "../content/sample-messages.ts";
 import { serviceSeed } from "../content/services.ts";
@@ -32,7 +32,7 @@ for (const [name, items] of Object.entries(sets)) {
 }
 
 for (const [label, ref, values] of [
-  ["pages/content", db.collection("pages").doc("content"), pageDefaults],
+  ["pages/content", db.collection("pages").doc("content"), {}], // empty: every text shows its default
   ["settings/site", db.collection("settings").doc("site"), settingDefaults],
 ]) {
   if ((await ref.get()).exists) { console.log(`${label}: kept`); continue; }

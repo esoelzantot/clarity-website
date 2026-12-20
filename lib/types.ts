@@ -62,6 +62,8 @@ export type Settings = {
   instagram: string;
   siteTitle: string;
   metaDescription: string;
+  /** Country code (digits) added to local phone numbers for WhatsApp, e.g. "20" for Egypt. */
+  defaultCountryCode: string;
 };
 
 /** Editable texts. Keys are stable ids; labels are what the dashboard shows. */

@@ -3,11 +3,11 @@ import { ServiceRow } from "@/components/services/ServiceRow";
 import { CtaSection } from "@/components/sections/CtaSection";
 import { Process } from "@/components/sections/Process";
 import { Container } from "@/components/ui/Container";
-import { pageHeroes } from "@/content/page-heroes";
 import { PageHero } from "@/components/ui/PageHero";
+import { heroFor, titleLines } from "@/lib/page-text";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 import { serviceCategory } from "@/content/services";
-import { getProjects, getServices } from "@/lib/data";
+import { getPageContent, getProjects, getServices } from "@/lib/data";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
@@ -17,14 +17,14 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default async function ServicesPage() {
-  const [services, projects] = await Promise.all([getServices(), getProjects()]);
+  const [services, projects, content] = await Promise.all([getServices(), getProjects(), getPageContent()]);
   const pad = (n: number) => String(n).padStart(2, "0");
   return (
     <>
       <Container>
-        <PageHero content={pageHeroes.services} />
+        <PageHero content={heroFor(content, "services")} />
         <div id="all-services" className="scroll-mt-[100px]">
-          <SectionTitle index="Services" label="What we make" lines={["Pick what", "you need."]} />
+          <SectionTitle index="Services" label={content["services.servicesSection.eyebrow"]} lines={titleLines(content, "services.servicesSection.titleLine1", "services.servicesSection.titleLine2")} />
         </div>
         {services.map((s, i) => {
           const category = serviceCategory[s.title];
@@ -43,7 +43,7 @@ export default async function ServicesPage() {
             />
           );
         })}
-        <Process bare />
+        <Process bare lines={titleLines(content, "services.process.titleLine1", "services.process.titleLine2")} />
       </Container>
       <CtaSection />
     </>

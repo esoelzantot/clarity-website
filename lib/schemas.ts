@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { contentPages, type ContentPageId } from "@/content/page-content";
 import { categories } from "@/lib/types";
 import { parseVideo } from "@/lib/video";
 
@@ -65,14 +66,12 @@ export const settingsSchema = z.object({
   instagram: link("Instagram").refine((v) => v === "" || /^https:\/\/(www\.)?instagram\.com\//.test(v), "Use an instagram.com link."),
   siteTitle: required(80, "Site title"),
   metaDescription: text(300, "Meta description"),
+  defaultCountryCode: z.string().trim().regex(/^\d{1,3}$/, "Use 1 to 3 digits, e.g. 20."),
 });
 
-export const pagesSchema = z.object({
-  homeHeadline: required(120, "Home headline"),
-  homeIntro: text(300, "Home intro"),
-  aboutHeadline: required(120, "About headline"),
-  statProjects: required(12, "Projects delivered"),
-  statBrands: required(12, "Brands worked with"),
-  statYears: required(12, "Years behind the camera"),
-  statCampaigns: required(12, "Campaigns finished"),
-});
+/** The texts of one page: every key must be one of its fields, within its length limit. */
+export const pageContentSchema = (id: ContentPageId) => {
+  const page = contentPages.find((p) => p.id === id);
+  const fields = page ? page.sections.flatMap((s) => s.fields) : [];
+  return z.object(Object.fromEntries(fields.map((f) => [f.key, text(f.max, f.label).optional().default("")])));
+};

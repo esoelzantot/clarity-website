@@ -4,12 +4,12 @@ import { ServiceRow } from "@/components/services/ServiceRow";
 import { CtaSection } from "@/components/sections/CtaSection";
 import { Stats } from "@/components/sections/Stats";
 import { Container } from "@/components/ui/Container";
-import { pageHeroes } from "@/content/page-heroes";
 import { PageHero } from "@/components/ui/PageHero";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 import { StoryCards } from "@/components/work/StoryCards";
 import { aboutStages, aboutValues } from "@/content/stories";
 import { getBrands, getPageContent } from "@/lib/data";
+import { heroFor, titleLines } from "@/lib/page-text";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
@@ -20,18 +20,19 @@ export const metadata: Metadata = pageMetadata({
 
 export default async function AboutPage() {
   const [content, brands] = await Promise.all([getPageContent(), getBrands()]);
-  const [first, ...rest] = content.aboutHeadline.split("\n");
+  const values = aboutValues.map((v, i) => ({ ...v, title: content[`about.values.value${i + 1}Title`], text: content[`about.values.value${i + 1}Text`] }));
+  const stages = aboutStages.map((s, i) => ({ ...s, text: content[`about.howWeWork.${["plan", "shoot", "finish"][i]}Text`] }));
   const gap = "mt-[120px] max-[860px]:mt-20";
   return (
     <>
       <Container>
-        <PageHero content={{ ...pageHeroes.about, lines: [first, rest.join(" ")] }} />
-        <SectionTitle className={gap} index="01" label="Who we are" lines={["What we", "stand for."]} />
-        <StoryCards items={aboutValues} />
+        <PageHero content={heroFor(content, "about")} />
+        <SectionTitle className={gap} index="01" label={content["about.values.eyebrow"]} lines={titleLines(content, "about.values.titleLine1", "about.values.titleLine2")} />
+        <StoryCards items={values} />
 
-        <SectionTitle className={gap} index="02" label="How we work" lines={["Plan it. Shoot it.", "Finish it."]} />
+        <SectionTitle className={gap} index="02" label={content["about.howWeWork.eyebrow"]} lines={titleLines(content, "about.howWeWork.titleLine1", "about.howWeWork.titleLine2")} />
         <div className="[&_article]:mt-14">
-          {aboutStages.map((stage, i) => (
+          {stages.map((stage, i) => (
             <ServiceRow key={stage.title} number={`Stage ${String(i + 1).padStart(2, "0")} / 03`} title={stage.title} text={stage.text} items={stage.items} flip={i % 2 === 1} />
           ))}
         </div>
@@ -40,7 +41,7 @@ export default async function AboutPage() {
 
         {brands.length > 0 && (
           <>
-            <SectionTitle className={gap} index="03" label="Our clients" lines={["Brands we’ve", "worked with."]} />
+            <SectionTitle className={gap} index="03" label={content["about.brandsSection.eyebrow"]} lines={titleLines(content, "about.brandsSection.titleLine1", "about.brandsSection.titleLine2")} />
             <ul className="mt-11 grid grid-cols-5 gap-[18px] max-[860px]:grid-cols-2">
               {brands.map((b) => (
                 <BrandCard key={b.id} brand={b} compact />

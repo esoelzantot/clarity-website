@@ -1,6 +1,7 @@
 import "server-only";
+import { FieldValue } from "firebase-admin/firestore";
 import { db, firebaseReady } from "@/lib/firebase/admin";
-import type { Brand, Feedback, Message, PageContent, Project, Service, Settings } from "@/lib/types";
+import type { Brand, Feedback, Message, Project, Service, Settings } from "@/lib/types";
 
 /** Firestore access for the dashboard and the website. Document ids are Firestore ids; items keep an `order`. */
 export type CollectionName = "projects" | "services" | "brands" | "feedback";
@@ -98,8 +99,19 @@ export async function readConfig<T extends Record<string, string>>(doc: "pages" 
   return (d.exists ? (d.data() as Partial<T>) : {}) ?? {};
 }
 
-export async function writeConfig(doc: "pages" | "settings", values: PageContent | Settings): Promise<void> {
+export async function writeConfig(doc: "settings", values: Settings): Promise<void> {
   await configRef(doc).set(values);
+}
+
+/** Saves some page texts: a value is written, an empty one is removed (the default shows again). Other keys are untouched. */
+export async function writePageValues(values: Record<string, string>): Promise<void> {
+  const patch = Object.fromEntries(Object.entries(values).map(([key, value]) => [key, value.trim() === "" ? FieldValue.delete() : value]));
+  await db().collection("pages").doc("content").set(patch, { merge: true });
+}
+
+/** Back to the default for these keys. */
+export async function resetPageValues(keys: string[]): Promise<void> {
+  await db().collection("pages").doc("content").set(Object.fromEntries(keys.map((key) => [key, FieldValue.delete()])), { merge: true });
 }
 
 /** True once the starter content has been written (`npm run seed`); an empty list is then a real empty list. */

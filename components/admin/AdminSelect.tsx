@@ -21,7 +21,13 @@ export function AdminSelect({ name, label, options, defaultValue, onChange, clas
       if (refocus) el.querySelector("summary")?.focus();
     };
     const outside = (e: PointerEvent) => !root.current?.contains(e.target as Node) && close(false);
-    const key = (e: KeyboardEvent) => e.key === "Escape" && root.current?.open && (e.stopPropagation(), close(root.current.contains(document.activeElement)));
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || !root.current?.open) return;
+      // preventDefault keeps a native <dialog> from closing too: the first Esc only closes the list.
+      e.preventDefault();
+      e.stopPropagation();
+      close(root.current.contains(document.activeElement));
+    };
     document.addEventListener("pointerdown", outside);
     document.addEventListener("keydown", key, true);
     return () => {

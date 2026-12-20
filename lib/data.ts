@@ -1,6 +1,8 @@
 import { brandSeed } from "@/content/brands";
 import { feedbackSeed } from "@/content/feedback";
-import { pageDefaults, settingDefaults } from "@/content/pages";
+import { cache } from "react";
+import { contentDefaults, contentKeys, legacyKeys } from "@/content/page-content";
+import { settingDefaults } from "@/content/pages";
 import { projectSeed } from "@/content/projects";
 import { serviceSeed } from "@/content/services";
 import { firebaseReady, isSeeded, readConfig, readLive, type CollectionName, type ItemOf } from "@/lib/store";
@@ -37,9 +39,23 @@ export async function getBrands(): Promise<Brand[]> {
 export async function getFeedback(): Promise<Feedback[]> {
   return byOrder(visible(await load("feedback", feedbackSeed)));
 }
-export async function getPageContent(): Promise<PageContent> {
-  return firebaseReady() ? ({ ...pageDefaults, ...(await readConfig("pages")) } as PageContent) : { ...pageDefaults };
-}
+/** Every editable text: the dashboard's value when there is one, else the default. Cached for one request. */
+export const getPageContent = cache(async (): Promise<PageContent> => {
+  const stored = firebaseReady() ? ((await readConfig("pages")) as Record<string, unknown>) : {};
+  const out: PageContent = { ...contentDefaults };
+  const take = (key: string, value: unknown) => {
+    if (contentKeys.has(key) && typeof value === "string" && value.trim()) out[key] = value;
+  };
+  // Values saved before migration 004 keep working until it has run.
+  for (const [old, targets] of Object.entries(legacyKeys)) {
+    const value = stored[old];
+    if (typeof value !== "string") continue;
+    const parts = targets.length > 1 ? value.split(/\r?\n/) : [value];
+    targets.forEach((key, i) => take(key, i === targets.length - 1 ? parts.slice(i).join(" ") : parts[i]));
+  }
+  for (const [key, value] of Object.entries(stored)) take(key, value);
+  return out;
+});
 export async function getSettings(): Promise<Settings> {
   return firebaseReady() ? { ...settingDefaults, ...(await readConfig<Settings>("settings")) } : { ...settingDefaults };
 }

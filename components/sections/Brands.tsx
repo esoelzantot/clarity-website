@@ -20,7 +20,7 @@ const arrow =
  * Brand marquee on a native scroll container: it drifts by itself (by request, also under reduced motion),
  * swipes on touch, and has prev/next arrows and dots. Hover, keyboard focus and touch pause it.
  */
-export function Brands({ index, total, brands }: { index: number; total: number; brands: Brand[] }) {
+export function Brands({ index, total, brands, eyebrow, lines }: { index: number; total: number; brands: Brand[]; eyebrow: string; lines: readonly [string, string] }) {
   const count = brands.length;
   const starts = startsFor(count);
   const moving = count >= 4; // a few logos just sit in a row
@@ -116,8 +116,8 @@ export function Brands({ index, total, brands }: { index: number; total: number;
           id="brands-title"
           index={index}
           total={total}
-          label="Our clients"
-          lines={["Brands we’ve", "worked with."]}
+          label={eyebrow}
+          lines={lines}
           aside={
             <div className={cn("flex gap-3", !moving && "hidden")}>
               <button type="button" aria-label="Previous brands" className={arrow} onClick={() => step(-1)}>‹</button>

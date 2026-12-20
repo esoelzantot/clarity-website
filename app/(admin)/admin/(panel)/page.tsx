@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { UnreadCard } from "@/components/admin/UnreadCard";
 import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { readAll } from "@/lib/store";
@@ -31,7 +32,6 @@ export default async function Overview() {
           <h1>Welcome <em>back.</em></h1>
           <p>Everything on your website, in one place.</p>
         </div>
-        <Link className="bt p" href="/admin/projects?new=1">+ New project</Link>
       </div>
       <div className="cards">
         {cards.map(([label, list]) => (
@@ -49,19 +49,7 @@ export default async function Overview() {
             </div>
           </div>
         ))}
-        <Link className="card ucard" href="/admin/messages">
-          <small>Unread messages</small>
-          <div className="duo">
-            <div>
-              <span className="num">{unread}</span>
-              <small>Unread</small>
-            </div>
-            <div>
-              <span className="num dim">{totalMessages}</span>
-              <small>Total</small>
-            </div>
-          </div>
-        </Link>
+        <UnreadCard unread={unread} total={totalMessages} />
       </div>
       <div className="grid2">
         <div className="card">
